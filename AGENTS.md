@@ -8,9 +8,9 @@
 
 ## Build, Test, and Development Commands
 
-Use Python 3.11 and run these commands from the repository root:
+Use Python 3.14 and run these commands from the repository root:
 
-- `py -3.11 -m venv env` — create the Python environment.
+- `py -3.14 -m venv env` — create the Python environment.
 - `.\env\Scripts\python.exe -m pip install -r requirements-ui.txt` — install scraper and UI dependencies.
 - `.\env\Scripts\python.exe setup_local.py` — provision/start local PostgreSQL and seed the demo.
 - `npm.cmd --prefix react ci` — install frontend dependencies from the lockfile.

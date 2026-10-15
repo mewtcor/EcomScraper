@@ -36,11 +36,10 @@ run is merged into the website's permanent snapshot. There is no separate task q
 
 ## Setup and runtime settings
 
-Follow the [README](../readme.md) for Windows setup. Use Python 3.11.
+Follow the [README](../readme.md) for Windows setup. Use Python 3.14.
 [requirements-scraper.txt](../requirements-scraper.txt) covers standalone scraping;
 [requirements-ui.txt](../requirements-ui.txt) includes it and adds Tornado.
-The old [requirements.txt](../requirements.txt) records the original dependencies
-and is not the recommended installation path. npm installs frontend dependencies
+npm installs frontend dependencies
 from `react/package-lock.json`; Tornado serves the esbuild output directly.
 After frontend edits, rebuild with `npm.cmd --prefix react run build` and restart
 the UI server. The nondebug server caches static asset hashes for its lifetime.

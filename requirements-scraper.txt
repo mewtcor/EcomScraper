@@ -1,8 +1,8 @@
-# Python 3.11; standalone scraper (legacy web UI dependencies are separate).
+# Python 3.14; standalone scraper (legacy web UI dependencies are separate).
 psycopg2-binary>=2.9,<3
 requests>=2.32,<3
 lxml>=5,<7
 lxml_html_clean>=0.4,<1
 beautifulsoup4>=4.12,<5
-htmlmin==0.1.12
+htmlmin2>=0.1.13,<1
 selenium>=4,<5

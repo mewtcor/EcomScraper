@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "fancygrid": "1.7.44",
+    "fancygrid": "1.7.180",
     "fancygrid-react": "1.0.3",
     "jquery": "^3.3.1",
     "react": "^16.4.1",
@@ -14,5 +14,5 @@
     "build": "node build.cjs",
     "start": "node build.cjs --watch"
   },
-  "devDependencies": {"esbuild": "^0.25.0"}
+  "devDependencies": {"esbuild": "^0.28.0"}
 }

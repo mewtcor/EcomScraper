@@ -7,10 +7,10 @@ collects the first 20 books.
 
 ## First-time setup on Windows
 
-Install Python 3.11 and Node.js with npm, then run from the project folder:
+Install Python 3.14 and Node.js with npm, then run from the project folder:
 
 ```powershell
-py -3.11 -m venv env
+py -3.14 -m venv env
 .\env\Scripts\python.exe -m pip install -r requirements-ui.txt
 .\env\Scripts\python.exe setup_local.py
 npm.cmd --prefix react ci
@@ -18,8 +18,8 @@ npm.cmd --prefix react run build
 .\start-server.ps1
 ```
 
-Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Python 3.11 is the supported
-runtime; the legacy HTML minifier is incompatible with Python 3.13 and later.
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080). Python 3.14 is the supported
+runtime. HTML minifying uses `htmlmin2`, the maintained fork of `htmlmin`.
 Setup downloads portable PostgreSQL 16.4 if absent, creates its schema, and seeds
 the demo once. It prints the demo website ID. Repeating setup preserves existing
 data and configuration. PostgreSQL listens at `127.0.0.1:55432`.
