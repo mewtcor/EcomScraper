@@ -1,0 +1,2 @@
+-r requirements-scraper.txt
+tornado>=6.5,<7

@@ -1,0 +1,28 @@
+{
+  "name": "Books to Scrape demo",
+  "initial_url": "https://books.toscrape.com/",
+  "links": {
+    "categories": {"xpaths": [], "regexps": []},
+    "products": {
+      "xpaths": ["//article[contains(@class,'product_pod')]/h3/a/@href"],
+      "regexps": ["^https://books\\.toscrape\\.com/catalogue/[^/]+/index\\.html$"]
+    }
+  },
+  "products": {
+    "product_selectors": {
+      "name": {"xpath": "//h1/text()", "rules": "noHtml noNewLines strip", "kwargs": {}},
+      "description": {"xpath": "//div[@id='product_description']/following-sibling::p[1]/text()", "rules": "noHtml noNewLines strip", "kwargs": {}},
+      "category1": {"xpath": "//ul[@class='breadcrumb']/li[3]/a/text()", "rules": "noHtml noNewLines strip", "kwargs": {}},
+      "supplier_name": "Books to Scrape",
+      "image_file_name_1": {"xpath": "//div[@id='product_gallery']//img/@src", "rules": "strip", "kwargs": {}}
+    },
+    "variant_settings": {
+      "xpath": "//body", "product_code": ".//tr[th/text()='UPC']/td/text()",
+      "rules": "noHtml noNewLines strip"
+    },
+    "additional_selectors": {
+      "price": {"xpath": ".//p[@class='price_color']/text()", "rules": "noHtml noNewLines strip", "index": 0},
+      "availability": {"xpath": ".//tr[th/text()='Availability']/td/text()", "rules": "noHtml noNewLines strip", "index": 0}
+    }
+  }
+}

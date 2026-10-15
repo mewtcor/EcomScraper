@@ -1,0 +1,133 @@
+{
+  "supplier_name": "Whiteline Modern Living",
+  "website_name": "Whiteline Modern Living",
+  "initial_url": "https://www.whitelinemod.com/shop-categories/",
+  "dynamic_content": true,
+  "links": {
+    "categories": {
+      "xpaths": [
+        "//a[contains(@href,\"/product-category/\")]/@href",
+        "//a[contains(concat(\" \",normalize-space(@class),\" \"),\" page-numbers \")]/@href"
+      ],
+      "regexps": [
+        "^https://www\\.whitelinemod\\.com/product-category/[^?#]+/?$"
+      ]
+    },
+    "products": {
+      "xpaths": [
+        "//a[contains(concat(\" \",normalize-space(@class),\" \"),\" woocommerce-loop-product__link \")]/@href"
+      ],
+      "regexps": [
+        "^https://www\\.whitelinemod\\.com/shop/[^?#]+/$"
+      ]
+    }
+  },
+  "products": {
+    "custom_module": "WhitelineModProductExtractor",
+    "variant_settings": {
+      "xpath": "//body",
+      "product_code": ".//span[contains(concat(\" \",normalize-space(@class),\" \"),\" sku \")]/text()",
+      "rules": "noNewLines strip"
+    },
+    "product_selectors": {
+      "name": {
+        "xpath": "//h1[contains(@class,\"product_title\")]/text()",
+        "rules": "noNewLines strip",
+        "kwargs": {}
+      },
+      "description": {
+        "xpath": "//div[@id=\"tab-description\"]",
+        "rules": "noNewLines strip",
+        "kwargs": {
+          "multiline": true
+        }
+      },
+      "category1": {
+        "xpath": "(//span[@class=\"posted_in\"]/a)[1]/text()",
+        "rules": "noNewLines strip",
+        "kwargs": {}
+      },
+      "category2": {
+        "xpath": "(//span[@class=\"posted_in\"]/a)[2]/text()",
+        "rules": "noNewLines strip",
+        "kwargs": {}
+      },
+      "supplier_name": "Whiteline Modern Living",
+      "image_file_name_1": {
+        "xpath": "(//div[contains(concat(\" \",normalize-space(@class),\" \"),\" woo-variation-gallery-slider \") and not(ancestor::template)]//img/@data-src | //div[contains(@class,\"woocommerce-product-gallery__image\")]//img/@data-large_image)[1]",
+        "rules": "noNewLines strip",
+        "kwargs": {}
+      },
+      "image_file_name_2": {
+        "xpath": "(//div[contains(concat(\" \",normalize-space(@class),\" \"),\" woo-variation-gallery-slider \") and not(ancestor::template)]//img/@data-src | //div[contains(@class,\"woocommerce-product-gallery__image\")]//img/@data-large_image)[2]",
+        "rules": "noNewLines strip",
+        "kwargs": {}
+      },
+      "image_file_name_3": {
+        "xpath": "(//div[contains(concat(\" \",normalize-space(@class),\" \"),\" woo-variation-gallery-slider \") and not(ancestor::template)]//img/@data-src | //div[contains(@class,\"woocommerce-product-gallery__image\")]//img/@data-large_image)[3]",
+        "rules": "noNewLines strip",
+        "kwargs": {}
+      },
+      "image_file_name_4": {
+        "xpath": "(//div[contains(concat(\" \",normalize-space(@class),\" \"),\" woo-variation-gallery-slider \") and not(ancestor::template)]//img/@data-src | //div[contains(@class,\"woocommerce-product-gallery__image\")]//img/@data-large_image)[4]",
+        "rules": "noNewLines strip",
+        "kwargs": {}
+      },
+      "image_file_name_5": {
+        "xpath": "(//div[contains(concat(\" \",normalize-space(@class),\" \"),\" woo-variation-gallery-slider \") and not(ancestor::template)]//img/@data-src | //div[contains(@class,\"woocommerce-product-gallery__image\")]//img/@data-large_image)[5]",
+        "rules": "noNewLines strip",
+        "kwargs": {}
+      }
+    },
+    "additional_selectors": {
+      "Item Dimension": {
+        "xpath": ".//table[contains(@class,\"woocommerce-product-attributes\")]//tr[normalize-space(th)=\"Item Dimension\"]//td//text()",
+        "rules": "noNewLines strip",
+        "index": 0,
+        "kwargs": {
+          "multiline": true
+        }
+      },
+      "Packing Way": {
+        "xpath": ".//table[contains(@class,\"woocommerce-product-attributes\")]//tr[normalize-space(th)=\"Packing Way\"]//td//text()",
+        "rules": "noNewLines strip",
+        "index": 0,
+        "kwargs": {
+          "multiline": true
+        }
+      },
+      "Carton Size": {
+        "xpath": ".//table[contains(@class,\"woocommerce-product-attributes\")]//tr[normalize-space(th)=\"Carton Size\"]//td//text()",
+        "rules": "noNewLines strip",
+        "index": 0,
+        "kwargs": {
+          "multiline": true
+        }
+      },
+      "NW/GW": {
+        "xpath": ".//table[contains(@class,\"woocommerce-product-attributes\")]//tr[normalize-space(th)=\"NW/GW\"]//td//text()",
+        "rules": "noNewLines strip",
+        "index": 0,
+        "kwargs": {
+          "multiline": true
+        }
+      },
+      "price": {
+        "xpath": ".//div[contains(@class,\"summary\")]//p[contains(@class,\"price\")]//text()",
+        "rules": "noNewLines strip",
+        "index": 0,
+        "kwargs": {
+          "multiline": true
+        }
+      },
+      "availability": {
+        "xpath": ".//div[contains(@class,\"summary\")]//p[contains(@class,\"stock\")]//text()",
+        "rules": "noNewLines strip",
+        "index": 0,
+        "kwargs": {
+          "multiline": true
+        }
+      }
+    }
+  }
+}

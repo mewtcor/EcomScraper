@@ -1,0 +1,27 @@
+# Python
+venv
+env/
+*.pyc
+__pycache__
+db.sqlite3
+local_settings.py
+.env
+
+# Local database, PostgreSQL binaries and generated credentials (private)
+.local/
+
+# Frontend dependencies and generated bundle (rebuild with npm run build)
+node_modules
+react/build/
+
+# Legacy browser driver binaries (Selenium Manager downloads Chrome drivers)
+bin/
+
+# Generated reports, screenshots, logs and uploads
+artifacts/
+_claude_upload/
+*.log
+
+# Editors
+.idea
+.vscode

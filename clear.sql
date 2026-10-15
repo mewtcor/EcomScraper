@@ -1,0 +1,11 @@
+DELETE FROM scraper.t_variant_images_work;
+DELETE FROM scraper.t_product_variants_work;
+DELETE FROM scraper.t_products_work;
+DELETE FROM scraper.t_links_work;
+DELETE FROM scraper.t_run_log;
+DELETE FROM scraper.t_scrape_run;
+--clear total tables
+DELETE FROM scraper.t_variant_images;
+DELETE FROM scraper.t_product_variants;
+DELETE FROM scraper.t_products;
+DELETE FROM scraper.t_links;

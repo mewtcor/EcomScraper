@@ -1,0 +1,140 @@
+.fancy.fancy-theme-scrapper {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #334155;
+  border-radius: 12px;
+  background-color: #fff;
+}
+
+.fancy-panel.fancy-theme-scrapper {
+  box-shadow: 0 0 0 1px #dce4ed, 0 4px 16px rgba(15, 23, 42, .035);
+}
+
+.fancy-theme-scrapper.fancy-panel-body,
+.fancy-theme-scrapper.fancy-panel-grid-inside {
+  border-width: 0 !important;
+  background: #fff;
+}
+
+.fancy-theme-scrapper .fancy-grid {
+  border-right-width: 0;
+  border-left-width: 0;
+  border-top-width: 0;
+}
+
+.fancy-theme-scrapper .fancy-panel-header {
+  background: #fff !important;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 12px 12px 0 0;
+}
+
+.fancy-theme-scrapper .fancy-panel-header-text {
+  color: #1e293b !important;
+  font-size: 14px;
+  font-weight: 650;
+  font-family: inherit;
+}
+
+.fancy-theme-scrapper .fancy-panel-tbar,
+.fancy-theme-scrapper .fancy-panel-bbar,
+.fancy-theme-scrapper .fancy-panel-buttons {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  border-left-width: 0;
+  border-right-width: 0;
+}
+
+.fancy-theme-scrapper .fancy-panel-tbar { border-radius: 12px 12px 0 0; }
+.fancy-theme-scrapper .fancy-panel-bbar { border-radius: 0 0 12px 12px; }
+
+.fancy-theme-scrapper .fancy-field-label,
+.fancy-theme-scrapper .fancy-field-text-label,
+.fancy-theme-scrapper .fancy-bar-text {
+  color: #475569;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fancy-theme-scrapper input.fancy-field-text-input,
+.fancy-theme-scrapper textarea,
+.fancy-theme-scrapper .fancy-combo-input-container {
+  background: #fff;
+  color: #334155;
+  border-color: #cbd5e1;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.fancy-theme-scrapper input:focus,
+.fancy-theme-scrapper textarea:focus {
+  outline: 2px solid #0d9488;
+  outline-offset: 1px;
+}
+
+#configuration-links-textarea textarea,
+#configuration-products-textarea textarea {
+  background: #fbfcfe;
+  font-family: Consolas, 'SFMono-Regular', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.fancy-theme-scrapper .fancy-button {
+  border-radius: 6px;
+  border-color: #cbd5e1;
+  background: #fff;
+  color: #334155;
+  font-family: inherit;
+  font-weight: 600;
+  transition: background .15s, border-color .15s;
+}
+
+.fancy-theme-scrapper .fancy-button .fancy-button-text { color: inherit; }
+.fancy-theme-scrapper .fancy-button:hover { background: #f0fdfa; border-color: #5eead4; }
+.fancy-theme-scrapper .fancy-button:active { box-shadow: none; background: #ccfbf1; }
+.fancy-theme-scrapper .fancy-button-disabled { opacity: .45; }
+
+#configuration-run-button,
+#configuration-save-config-button,
+#configuration-button-process .fancy-button {
+  background: #0f766e;
+  color: #fff;
+  border-color: #0f766e;
+}
+
+#configuration-run-button:hover,
+#configuration-save-config-button:hover,
+#configuration-button-process .fancy-button:hover { background: #115e59; border-color: #115e59; }
+
+.fancy-theme-scrapper .fancy-switcher-on.fancy-field-switcher .fancy-field-text:after {
+  background: #0d9488;
+  border-color: #0d9488;
+}
+
+.fancy-theme-scrapper .fancy-grid-header-cell {
+  background: #f8fafc;
+  color: #475569;
+  border-color: #e2e8f0;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.fancy-theme-scrapper .fancy-grid-cell {
+  background: #fff;
+  color: #334155;
+  border-color: #edf1f6;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.fancy-theme-scrapper .fancy-grid-cell:nth-child(even) { background: #fbfcfe; }
+.fancy-theme-scrapper .fancy-grid-cell-over { background: #f0fdfa; }
+.fancy-theme-scrapper .fancy-grid-cell-selected { background: #ccfbf1; }
+.fancy-theme-scrapper .fancy-grid-cell a { color: #0f766e; }
+.fancy-theme-scrapper .fancy-grid-empty-text { color: #64748b; font-family: inherit; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fancy-theme-scrapper .fancy-button { transition: none; }
+}

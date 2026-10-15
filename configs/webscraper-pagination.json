@@ -1,0 +1,44 @@
+{
+  "supplier_name": "Web Scraper Test Sites",
+  "website_name": "Pagination Demo",
+  "initial_url": "https://webscraper.io/test-sites/pagination",
+  "dynamic_content": true,
+  "links": {
+    "products": {
+      "xpaths": ["//main//h3[@itemprop='name']/a/@href"],
+      "regexps": ["^https://webscraper\\.io/test-sites/product/[a-z0-9-]+$"]
+    },
+    "categories": {
+      "xpaths": ["//main//a[contains(concat(' ',normalize-space(@class),' '),' page-link ')]/@href"],
+      "regexps": ["^https://webscraper\\.io/test-sites/pagination\\?page=[1-9][0-9]*$"]
+    }
+  },
+  "products": {
+    "custom_module": "WebscraperProductExtractor",
+    "variant_settings": {
+      "xpath": "//html", "rules": "strip",
+      "product_code": ".//link[@rel='canonical']/@href",
+      "kwargs": {"regex": "^https://webscraper\\.io/test-sites/product/"}
+    },
+    "product_selectors": {
+      "name": {"xpath": "//main//h2[@itemprop='name']/text()", "rules": "noNewLines strip", "kwargs": {}},
+      "description": {"xpath": "//main//p[@itemprop='description']/text()", "rules": "noNewLines strip", "kwargs": {}},
+      "category1": {"xpath": "//main//td[@class='make']/text()", "rules": "strip", "kwargs": {}},
+      "category2": {"xpath": "//main//td[@class='body-style']/text()", "rules": "strip", "kwargs": {}},
+      "supplier_name": "Web Scraper Test Sites",
+      "image_file_name_1": {"xpath": "//img[@id='main-product-image']/@src", "rules": "strip", "kwargs": {}},
+      "image_file_name_2": {"xpath": "(//main//div[contains(@class,'img-thumbnails')]//img/@src)[2]", "rules": "strip", "kwargs": {}},
+      "image_file_name_3": {"xpath": "(//main//div[contains(@class,'img-thumbnails')]//img/@src)[3]", "rules": "strip", "kwargs": {}}
+    },
+    "additional_selectors": {
+      "price": {"xpath": ".//main//h3[contains(concat(' ',normalize-space(@class),' '),' price ')]/span[@class='amount']/text()", "rules": "strip", "index": 0, "kwargs": {"regex": "\\s+"}},
+      "currency": {"xpath": ".//main//meta[@itemprop='priceCurrency']/@content", "rules": "strip", "index": 0},
+      "availability": {"xpath": ".//main//div[contains(concat(' ',normalize-space(@class),' '),' availability ')]/text()", "rules": "noNewLines strip", "index": 0},
+      "model": {"xpath": ".//main//td[@class='model']/text()", "rules": "strip", "index": 0},
+      "year": {"xpath": ".//main//td[@class='year']/text()", "rules": "strip", "index": 0},
+      "mileage": {"xpath": ".//main//td[@class='mileage']/text()", "rules": "strip", "index": 0},
+      "condition": {"xpath": ".//main//td[@class='condition']/text()", "rules": "strip", "index": 0},
+      "country": {"xpath": ".//main//td[@class='country']/text()", "rules": "strip", "index": 0}
+    }
+  }
+}
