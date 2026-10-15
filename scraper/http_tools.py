@@ -2,8 +2,6 @@ import logging
 from time import sleep
 from urllib.parse import urljoin
 from scraper import config
-import ssl
-ssl.match_hostname = lambda cert, hostname: True
 import requests
 import urllib
 from scraper.dynamic_scraper import DynamicScraper
