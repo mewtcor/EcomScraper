@@ -20,8 +20,6 @@ import lxml.html
 import lxml.html.clean as clean
 from bs4 import BeautifulSoup
 from scraper import logger
-import scraper.custom_modules.owlee_product_extractor
-from scraper.custom_modules.pferd_product_extractor import PfreadProductExtractor
 
 
 class SaftechincProductsExtractor:

@@ -76,62 +76,19 @@ from urllib.parse import urldefrag, urljoin, unquote
 from urllib.robotparser import RobotFileParser
 from lxml import etree
 from scraper import logger
-from scraper.custom_modules.chick_categories import ChickLinkExtractor
 from scraper.custom_modules.salsify_links import SalsifyLinkExtractor
-from scraper.custom_modules.honeywell_links import HoneywellExtractor
-from scraper.custom_modules.bostik_categories import BostikLinkExtractor
-from scraper.custom_modules.fordmeterbox_links import FordMeterBoxExtractor
-from scraper.custom_modules.batesfoot_categories import BatesFootWearLinkExtractor
-from scraper.custom_modules.koandaily_categories import KoandailyLinkExtractor
-from scraper.custom_modules.kincrome_links import KincromeExtractor
-from scraper.custom_modules.clarkemfg_links import ClarkemfgExtractor
-from scraper.custom_modules.acerbisusa_links import AcerbisusaExtractor
 from scraper.custom_modules.dometic_links import DometicExtractor
-from scraper.custom_modules.williams_sonoma_home_links import WilliamsSonomaHomeExtractor
 
 
 def get_links_from_page(page_url, page_source, config, run_id, robots_txt=None, website_name='', http_tools=None,
                         custom_categories=None):
     link_extractor = LinkExtractor()
 
-    if custom_categories == 'chick_categories':
-        link_extractor = ChickLinkExtractor()
-    
-    if custom_categories == 'bostik_categories':
-        link_extractor = BostikLinkExtractor()
-
     if custom_categories == 'salsify_links':
         link_extractor = SalsifyLinkExtractor()
 
-    if custom_categories == 'HoneywellExtractor':
-        link_extractor = HoneywellExtractor()
-
-    if custom_categories == 'FordMeterBoxExtractor':
-        link_extractor = FordMeterBoxExtractor()
-
-    if custom_categories == 'FordMeterBoxExtractor':
-        link_extractor = FordMeterBoxExtractor()
-
-    if custom_categories == 'BatesFootWearLinkExtractor':
-        link_extractor = BatesFootWearLinkExtractor()
-
-    if custom_categories == 'KoandailyLinkExtractor':
-        link_extractor = KoandailyLinkExtractor()
-
-    if custom_categories == 'KincromeExtractor':
-        link_extractor = KincromeExtractor()
-
-    if custom_categories == 'ClarkemfgExtractor':
-        link_extractor = ClarkemfgExtractor()
-
-    if custom_categories == 'AcerbisusaExtractor':
-        link_extractor = AcerbisusaExtractor()
-
     if custom_categories == 'DometicExtractor':
         link_extractor = DometicExtractor()
-
-    if custom_categories == 'WilliamsSonomaHomeExtractor':
-        link_extractor = WilliamsSonomaHomeExtractor()
 
     return link_extractor.run(page_url, page_source, config, run_id, robots_txt, website_name, http_tools)
 

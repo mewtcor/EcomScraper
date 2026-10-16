@@ -146,8 +146,11 @@ visible price (the original `data-price` does not change), captures current
 images, and adds color/transmission to the variant JSON and unique product code.
 Pagination still follows ordinary links. This is specific to Web Scraper's
 synchronous test-product controls; other interactive sites need their own
-extractor and appropriate waits. Older supplier modules using Selenium 3's
-`find_element_by_*` methods require migration before use with Selenium 4.
+extractor and appropriate waits. The supplier modules that used Selenium 3's
+`find_element_by_*` methods were removed in the Selenium 4 cleanup; recover one
+from git history and migrate it to `find_element(By.X, ...)` before reuse.
+`scraper/auth.py` still uses the removed calls and needs migrating before any
+configuration relies on target-site authentication.
 
 Run `.\env\Scripts\python.exe tests/verify_dynamic_product.py` to verify the
 Mercedes product's 12 combinations without creating a scrape run or writing to

@@ -20,12 +20,7 @@ import lxml.html
 import lxml.html.clean as clean
 from bs4 import BeautifulSoup
 from scraper import logger
-import scraper.custom_modules.owlee_product_extractor
-from scraper.custom_modules.pferd_product_extractor import PfreadProductExtractor
 from scraper.custom_modules.saftechinc_product import SaftechincProductsExtractor
-from scraper.custom_modules.northasg_product_extractor import NorthasgProductsExtractor
-from scraper.custom_modules.gentex_product import GentexProductsExtractor
-from scraper.custom_modules.os1st_product import Os1stProductsExtractor
 
 
 #run custom modules
@@ -37,30 +32,8 @@ def start_extract(url, page_html, json_cfg, website_name, custom_module=None, ht
         from scraper.custom_modules.webscraper_product import WebscraperProductExtractor
         product_extrcator = WebscraperProductExtractor(http_tools)
 
-    if custom_module == 'owlee_product_extractor':
-        product_extrcator = scraper.custom_modules.owlee_product_extractor.OwleeProductExtractor(http_tools)
-
-    if custom_module == 'PfreadProductExtractor':
-        product_extrcator = PfreadProductExtractor(http_tools)
-
     if custom_module == 'saftechinc_product':
         product_extrcator = SaftechincProductsExtractor()
-
-    if custom_module == 'northasg_product':
-        product_extrcator = NorthasgProductsExtractor(http_tools)
-
-    if custom_module == 'GentexProductsExtractor':
-        product_extrcator = GentexProductsExtractor(http_tools)
-
-    if custom_module == 'Os1stProductsExtractor':
-        product_extrcator = Os1stProductsExtractor(http_tools)
-
-    if custom_module == 'FuelbeltProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.fuelbelt_product',
-                                                      'scraper/custom_modules/fuelbelt_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.FuelbeltProductExtractor(http_tools)
 
     if custom_module == 'VespolProductExtractor':
         spec = importlib.util.spec_from_file_location('scraper.custom_modules.vespol_product_extractor',
@@ -69,54 +42,12 @@ def start_extract(url, page_html, json_cfg, website_name, custom_module=None, ht
         spec.loader.exec_module(module)
         product_extrcator = module.VespolProductExtractor()
 
-    if custom_module == 'OxtoolsProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.oxtools_product_extractor',
-                                                      'scraper/custom_modules/oxtools_product_extractor.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.OxtoolsProductExtractor(http_tools)
-
-    if custom_module == 'BalegaProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.balega_product_extractor',
-                                                      'scraper/custom_modules/balega_product_extractor.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.BalegaProductExtractor(http_tools)
-
-    if custom_module == 'LaurajanelleProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.laurajanelle_product',
-                                                      'scraper/custom_modules/laurajanelle_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.LaurajanelleProductExtractor(http_tools)
-
-    if custom_module == 'XooparProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.xoopar_product_extractor',
-                                                      'scraper/custom_modules/xoopar_product_extractor.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.XooparProductExtractor(http_tools)
-
-    if custom_module == 'GreenstapwareProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.greenstapware_product',
-                                                      'scraper/custom_modules/greenstapware_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.GreenstapwareProductExtractor(http_tools)
-
     if custom_module == 'UnitedProductExtractor':
         spec = importlib.util.spec_from_file_location('scraper.custom_modules.united_product',
                                                       'scraper/custom_modules/united_product.py')
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         product_extrcator = module.UnitedProductExtractor(http_tools)
-
-    if custom_module == 'BatesfootProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.batesfoot_product',
-                                                      'scraper/custom_modules/batesfoot_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.BatesfootProductExtractor(http_tools)
 
     if custom_module == 'DannerProductExtractor':
         spec = importlib.util.spec_from_file_location('scraper.custom_modules.danner_product',
@@ -125,103 +56,12 @@ def start_extract(url, page_html, json_cfg, website_name, custom_module=None, ht
         spec.loader.exec_module(module)
         product_extrcator = module.DannerProductExtractor(http_tools)
 
-    if custom_module == 'DrivemedicalProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.drivemedical_product',
-                                                      'scraper/custom_modules/drivemedical_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.DrivemedicalProductExtractor(http_tools)
-
-    if custom_module == 'HoneywellProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.honeywell_sensors_product',
-                                                      'scraper/custom_modules/honeywell_sensors_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.HoneywellProductExtractor(http_tools)
-
-    if custom_module == 'KoandailyProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.koandaily_product',
-                                                      'scraper/custom_modules/koandaily_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.KoandailyProductExtractor(http_tools)
-
     if custom_module == 'WhitelineModProductExtractor':
         spec = importlib.util.spec_from_file_location('scraper.custom_modules.whitelinemod_product',
                                                       'scraper/custom_modules/whitelinemod_product.py')
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         product_extrcator = module.WhitelineModProductExtractor(http_tools)
-
-    if custom_module == 'CaneLineProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.cane_line_product',
-                                                      'scraper/custom_modules/cane_line_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.CaneLineProductExtractor(http_tools)
-
-    if custom_module == 'WiseseatsProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.wiseseats_product',
-                                                      'scraper/custom_modules/wiseseats_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.WiseseatsProductExtractor(http_tools)
-
-    if custom_module == 'ClarkemfgProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.clarkemfg_product',
-                                                      'scraper/custom_modules/clarkemfg_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.ClarkemfgProductExtractor(http_tools)
-
-    if custom_module == 'AcerbisusaProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.acerbisusa_product',
-                                                      'scraper/custom_modules/acerbisusa_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.AcerbisusaProductExtractor(http_tools)
-
-    if custom_module == 'BeefeaterProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.beefeater_product',
-                                                      'scraper/custom_modules/beefeater_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.BeefeaterProductExtractor(http_tools)
-
-    if custom_module == 'SuryaProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.surya_product',
-                                                      'scraper/custom_modules/surya_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.SuryaProductExtractor(http_tools)
-
-    if custom_module == 'WilliamsSonomaHomeProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.williams_sonoma_home_product',
-                                                      'scraper/custom_modules/williams_sonoma_home_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.WilliamsSonomaHomeProduct(http_tools)
-
-    if custom_module == 'TrailtankExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.trailtank_product',
-                                                      'scraper/custom_modules/trailtank_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.TrailtankExtractor(http_tools)
-
-    if custom_module == 'BerneProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.berne_direct_product',
-                                                      'scraper/custom_modules/berne_direct_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.BerneProductExtractor(http_tools)
-
-    if custom_module == 'EastmanstringsProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.eastmanstrings_product',
-                                                      'scraper/custom_modules/eastmanstrings_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.EastmanstringsProductExtractor(http_tools)
 
     return product_extrcator.run(url, page_html, json_cfg, website_name)
 
