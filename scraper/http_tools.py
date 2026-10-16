@@ -89,7 +89,8 @@ class HttpTools:
                         from lxml import html
                         response.encoding = html.fromstring(response.content).getroottree().docinfo.encoding
                     page_html = response.text
-                    response_info = str(response.headers)
+                    response_info = str({name: value for name, value in response.headers.items()
+                                         if name.lower() != 'set-cookie'})
                     break
 
             sleep(5 * attempt)

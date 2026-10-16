@@ -27,7 +27,7 @@ BEGIN
  WHERE  tpw.url = tp.url
  AND    tp."name" = tpw."name"
  AND    tp.website_id = _website_id
- AND    (tp.description<>tpw.description or tp.category1<>tpw.category1 or tp.category2<>tpw.category2 or tp.supplier_name<>tpw.supplier_name)
+ AND    (tp.description<>tpw.description or tp.category1<>tpw.category1 or tp.category2<>tpw.category2 or tp.category3<>tpw.category3 or tp.supplier_name<>tpw.supplier_name)
  AND    tpw.run_id = _run_id;
 
  --mark deleted products
@@ -38,8 +38,8 @@ BEGIN
 */
  --add new products
  WITH cte AS (
-     INSERT INTO t_products ("name", description, category1, category2, supplier_name, website_id, url)
-     SELECT      "name", description, category1, category2, supplier_name, _website_id, url
+     INSERT INTO t_products ("name", description, category1, category2, category3, supplier_name, website_id, url)
+     SELECT      "name", description, category1, category2, category3, supplier_name, _website_id, url
      FROM        t_products_work
      WHERE       run_id = _run_id
      AND         permanent_product_id IS null

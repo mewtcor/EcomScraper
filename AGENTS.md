@@ -4,7 +4,7 @@
 
 `main.py`, `handlers.py`, `urls.py`, and `settings.py` implement the Tornado server. `rest_api/` contains database access and JSON/CSV endpoints. Shared scraping logic lives in `scraper/`; supplier-specific extractors belong in `scraper/custom_modules/`.
 
-`react/src/` contains React components and CSS; `react/build/static/` holds generated bundles. Server templates and assets live in `templates/` and `static/`. SQL schema files are in `database/`, demo configuration in `configs/`, and Python checks in `tests/`. Consult `readme.md` for setup and `docs/project.md` for architecture.
+`react/src/` contains React components and CSS; `react/build/` holds the generated page and assets. SQL schema files are in `database/`, demo configuration in `configs/`, and Python checks are in `tests/`. Consult `readme.md` for setup and `docs/project.md` for architecture.
 
 ## Build, Test, and Development Commands
 

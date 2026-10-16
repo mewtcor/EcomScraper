@@ -57,10 +57,6 @@ def run_dispatcher(http_tools, website_id):
                                           -1,
                                           'Get auth cookies', website_name)
                     auth_cookies = get_auth_cookies(configuration.link_config['auth'], configuration.selenium_driver)
-                    logger.log_to_console(logger.DEBUG,
-                                          'DISPATCHER',
-                                          -1,
-                                          f'Save auth cookies:{auth_cookies}', website_name)
 
                 run_id = create_scrape_run(website_data["website_id"], robots_file, auth_cookies)
                 put_initial_url(configuration, run_id)
@@ -340,9 +336,6 @@ def get_website_configuration(website_id):
 
         config_data['config_products']['product_selectors']['supplier_name'] = supplier_name
 
-    website_name = config_data.get('website_name')
-
-    logger.log_to_console(logger.DEBUG, 'DISPATCHER', -1, 'Fetching Brand Configuration: ' + str(config_data), website_name)
     return brand_configuration_nt(brand_url=config_data.get("initial_url"),
                                   link_config=config_data.get("config_links"),
                                   product_config=config_data.get("config_products"),
@@ -405,13 +398,14 @@ def add_link_database(link, run_id, website_name):
 def add_product_database(current_product, website_id, run_id, website_name):
     try:
         cur.execute(
-            'INSERT INTO scraper.t_products_work (name, description, category1, category2, supplier_name, url, run_id) '
-            'VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING product_work_id;',
+            'INSERT INTO scraper.t_products_work (name, description, category1, category2, category3, supplier_name, url, run_id) '
+            'VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING product_work_id;',
             [
                 current_product.name,
                 current_product.description,
                 current_product.category1,
                 current_product.category2,
+                getattr(current_product, 'category3', None),
                 current_product.supplier_name,
                 current_product.url,
                 run_id

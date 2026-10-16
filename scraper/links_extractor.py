@@ -112,10 +112,14 @@ class LinkExtractor:
         list_compiled_regex_filters_catalogue = []
         list_compiled_regex_catalogue_url_replaces = []
         for regex_to_append in list_regex_filters_catalogue:
+            if isinstance(regex_to_append, str) and not regex_to_append.strip():
+                continue
             if isinstance(regex_to_append, list) and len(regex_to_append) == 2:
+                if not regex_to_append[0].strip():
+                    continue
                 list_compiled_regex_catalogue_url_replaces.append(regex_to_append)
                 replace_catalogue_urls_by_regex = True
-            elif isinstance(regex_to_append, str) and not regex_to_append.isspace():
+            elif isinstance(regex_to_append, str) and regex_to_append.strip():
                 try:
                     list_compiled_regex_filters_catalogue.append(re.compile(regex_to_append))
                     filter_catalogues_by_regex = True
@@ -127,7 +131,7 @@ class LinkExtractor:
         filter_products_by_regex = False
         list_compiled_regex_filters_product = []
         for regex_to_append in list_regex_filters_product:
-            if not regex_to_append.isspace():
+            if regex_to_append.strip():
                 try:
                     list_compiled_regex_filters_product.append(re.compile(regex_to_append))
                     filter_products_by_regex = True
@@ -141,6 +145,8 @@ class LinkExtractor:
         list_links_found = []
 
         for xpath_filter in list_xpath_filters_catalogue:
+            if not xpath_filter.strip():
+                continue
             xpath_result = parsed_elements_tree.xpath(xpath_filter)
             logger.log_to_console(logger.DEBUG, 'LINKS_EXTRACTOR', -1,
                                   f'Raw xpath catalogue "{xpath_filter}": {xpath_result}',
@@ -190,6 +196,8 @@ class LinkExtractor:
                     print(f'ID: {run_id} Bad element {link_found} found by xpath {xpath_filter}')
 
         for xpath_filter in list_xpath_filters_product:
+            if not xpath_filter.strip():
+                continue
             xpath_result = parsed_elements_tree.xpath(xpath_filter)
             logger.log_to_console(logger.DEBUG, 'LINKS_EXTRACTOR', -1,
                                   f'Raw xpath product "{xpath_filter}": {xpath_result}',

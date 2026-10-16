@@ -60,7 +60,7 @@ class VespolProductExtractor(ProductsExtractor):
         return products
 
     def create_product_object(self, name, description, category1, image_url, variants_rows):
-        product_named_tuple = collections.namedtuple('product', 'name, description, category1, category2,'
+        product_named_tuple = collections.namedtuple('product', 'name, description, category1, category2, category3,'
                                                                 ' supplier_name, url, variants')
 
         product_named_tuple.name = name
@@ -70,6 +70,8 @@ class VespolProductExtractor(ProductsExtractor):
         product_named_tuple.category1 = category1
 
         product_named_tuple.category2 = ''
+
+        product_named_tuple.category3 = ''
 
         images = []
         if image_url:

@@ -8,8 +8,7 @@ import logging
 import sys
 import socket
 import traceback
-import base64
-import uuid
+import secrets
 
 from concurrent.futures import ThreadPoolExecutor
 
@@ -17,6 +16,7 @@ from rest_api.database import Database
 import tornado.concurrent
 import tornado.httpserver
 import tornado.ioloop
+import tornado.routing
 import tornado.web
 from psycopg2.extras import RealDictCursor
 from tornado.options import options
@@ -73,10 +73,9 @@ class EcomScraperApplication(tornado.web.Application):
     def __init__(self):
         self.db = None
 
-        settings['cookie_secret'] = base64.b64encode(uuid.uuid4().bytes + uuid.uuid4().bytes)
-        settings["login_url"] = "/"
-
-        tornado.web.Application.__init__(self, url_patterns, **settings)
+        app_settings = {**settings, 'cookie_secret': secrets.token_bytes(32)}
+        localhost_routes = [(tornado.routing.HostMatches(r'(localhost|127\.0\.0\.1)'), url_patterns)]
+        tornado.web.Application.__init__(self, localhost_routes, **app_settings)
         logging.debug('Application instance has been created.')
 
     def __del__(self):

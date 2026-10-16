@@ -3,13 +3,46 @@ import lxml.html.clean as clean
 import collections
 import json
 import time
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 from lxml import etree, html
 
 
 class WhitelineModProductExtractor(ProductsExtractor):
+    category_names = {
+        'living-room': 'Living',
+        'bedroom': 'Bedroom',
+        'dining-collection': 'Dining',
+        'outdoor': 'Outdoor',
+        'ocassional': 'Occasional',
+        'lighting': 'Lighting',
+        'artwork': 'Artwork',
+    }
+
     def __init__(self, http_tools):
         self.http_tools = http_tools
+
+    def create_product_object(self):
+        product = super().create_product_object()
+        category_xpath = self.json_cfg.get('category_links_xpath')
+        if not category_xpath:
+            return product
+        category_links = []
+        for link in self.tree.xpath(category_xpath):
+            path = urlparse(link.get('href', '')).path.split('/product-category/', 1)
+            if len(path) != 2:
+                continue
+            parts = path[1].strip('/').split('/')
+            if parts[0] == 'shop':
+                parts = parts[1:]
+            if parts and parts[0] in self.category_names:
+                category_links.append((parts, link.text_content().strip()))
+
+        if category_links:
+            path = next((parts for parts, _ in category_links if len(parts) > 1), category_links[0][0])
+            product.category1 = self.category_names[path[0]]
+            product.category2 = next((name for parts, name in category_links if parts == path[:2]),
+                                     path[1].replace('-', ' ').title()) if len(path) > 1 else ''
+        return product
 
     def create_variant_objects(self):
         forms = self.tree.xpath('//form[@data-product_variations]')

@@ -14,7 +14,7 @@ import re
 import sys
 import urllib.parse
 import xml.parsers.expat
-import importlib
+import importlib.util
 import htmlmin as htmlmin
 import lxml.html
 import lxml.html.clean as clean
@@ -86,19 +86,24 @@ class ProductsExtractor:
             raise e
 
     def create_product_object(self):
-        product_named_tuple = collections.namedtuple('product', 'name, description, category1, category2,'
+        product_named_tuple = collections.namedtuple('product', 'name, description, category1, category2, category3,'
                                                                 ' supplier_name, url, variants')
 
-        product_named_tuple.name = self.__apply_many_selectors(self.json_cfg['product_selectors']['name'])
+        product_named_tuple.name = self.__apply_many_selectors(self.json_cfg['product_selectors'].get('name', []))
 
-        product_named_tuple.description = self.__apply_many_selectors(self.json_cfg['product_selectors']['description'])
+        product_named_tuple.description = self.__apply_many_selectors(self.json_cfg['product_selectors'].get('description', []))
 
-        product_named_tuple.category1 = self.__apply_many_selectors(self.json_cfg['product_selectors']['category1'])
+        product_named_tuple.category1 = self.__apply_many_selectors(self.json_cfg['product_selectors'].get('category1', []))
 
         if self.json_cfg.get('product_selectors').get('category2'):
             product_named_tuple.category2 = self.__apply_many_selectors(self.json_cfg['product_selectors']['category2'])
         else:
             product_named_tuple.category2 = None
+
+        if self.json_cfg['product_selectors'].get('category3'):
+            product_named_tuple.category3 = self.__apply_many_selectors(self.json_cfg['product_selectors']['category3'])
+        else:
+            product_named_tuple.category3 = None
 
         if 'supplier_name' in self.json_cfg['product_selectors']:
             product_named_tuple.supplier_name = self.json_cfg['product_selectors']['supplier_name']
@@ -115,12 +120,18 @@ class ProductsExtractor:
         #TODO:deprecated
         #one config
         if type(product_field_configs) == dict:
-            return self.selector(product_field_configs['xpath'], product_field_configs['rules'], **product_field_configs['kwargs'] or {})
+            if not product_field_configs.get('xpath', '').strip():
+                return ''
+            return self.selector(product_field_configs['xpath'], product_field_configs.get('rules', ''),
+                                 **product_field_configs.get('kwargs', {}) or {})
 
         #array product field configs
         results = ''
         for filed_config in product_field_configs:
-            selector_result = self.selector(filed_config['xpath'], filed_config['rules'], **filed_config['kwargs'] or {})
+            if not filed_config.get('xpath', '').strip():
+                continue
+            selector_result = self.selector(filed_config['xpath'], filed_config.get('rules', ''),
+                                            **filed_config.get('kwargs', {}) or {})
 
             if selector_result:
                 results += selector_result + '\n'
@@ -212,7 +223,7 @@ class ProductsExtractor:
             variant_nt.option_type = 'S'  # This is not platform agnostic
 
             if self.json_cfg.get('variant_settings') and self.json_cfg.get('variant_settings').get('product_code'):
-                rules = self.json_cfg['variant_settings']['rules']
+                rules = self.json_cfg['variant_settings'].get('rules', '')
 
                 variant_nt.product_code = self.selector(self.json_cfg['variant_settings']['product_code'],
                                                         rules,
@@ -227,6 +238,8 @@ class ProductsExtractor:
             # TODO: Proper formatting of json
             variant_nt_additional_fields = {}
             for additional_selector in self.json_cfg.get('additional_selectors', {}):
+                if not self.json_cfg['additional_selectors'][additional_selector].get('xpath', '').strip():
+                    continue
                 variant_nt_additional_fields[additional_selector] = self.selector(
                     self.json_cfg['additional_selectors'][additional_selector]['xpath'],
                     self.json_cfg['additional_selectors'][additional_selector]['rules'],
@@ -250,7 +263,8 @@ class ProductsExtractor:
         if self.json_cfg.get('variant_settings'):
             return_list = []
             # Use to select wrapper for each element E.G Product card
-            variant_list = self.__variant_selector(self.json_cfg['variant_settings']['xpath'])
+            variant_xpath = self.json_cfg['variant_settings'].get('xpath')
+            variant_list = self.__variant_selector(variant_xpath) if variant_xpath and variant_xpath.strip() else [self.tree]
             for variant in variant_list:
                 return_list.append(get_variant_details(self.url, variant))
             return return_list
@@ -262,7 +276,8 @@ class ProductsExtractor:
         images = []
         image_count = 1
         while image_count <= 5:
-            if f'image_file_name_{image_count}' in self.json_cfg['product_selectors']:
+            if (f'image_file_name_{image_count}' in self.json_cfg['product_selectors'] and
+                    self.json_cfg['product_selectors'][f'image_file_name_{image_count}'].get('xpath', '').strip()):
                 image_src = self.__image_capture(self.json_cfg['product_selectors'][f'image_file_name_{image_count}'],
                              path="{0.scheme}://{0.netloc}/".format(urllib.parse.urlsplit(link)))
                 if image_src:
@@ -291,11 +306,11 @@ class ProductsExtractor:
         else:
             img_src = img_url
 
-        if 'replaceSrc' in image_cfg['rules']:
-            kwargs = image_cfg['kwargs']
+        if 'replaceSrc' in image_cfg.get('rules', ''):
+            kwargs = image_cfg.get('kwargs', {})
             img_src = img_src.replace(kwargs.get('old'), kwargs.get('new'))
 
-        if 'removeUrlParams' in image_cfg['rules']:
+        if 'removeUrlParams' in image_cfg.get('rules', ''):
             img_src = img_src.split('?')[0]
 
         return img_src

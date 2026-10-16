@@ -133,28 +133,3 @@ class DometicExtractor:
         logger.log_to_console(logger.ERROR, 'LINK_EXTRACTOR', -1,
                               message,
                               'DOMETIC')
-
-
-
-if __name__ == '__main__':
-    url1 = 'https://mediabank.dometic.com/'
-    import scraper.http_tools
-
-    kincrome = DometicExtractor()
-    ht = scraper.http_tools.HttpTools()
-    ps, _, _ = ht.get_page_html(url1, use_selenium=True)
-
-    config = {
-        "auth": {
-            "url": "https://mediabank.dometic.com/", "type": "dynamic", "fields": [{
-                "value": "mediabank2", "xpath": "//input[@name='email']"
-            }, {
-                "value": "MobileLiving-16", "xpath": "//input[@name='password']"
-            }], "submit_button_xpath": "//input[@type='submit']"
-        }, "products": {
-            "xpaths": ["//div[@class='image-wrapper']/parent::a/@href"], "regexps": []
-        }, "categories": {
-            "xpaths": [], "regexps": []
-        }
-    }
-    kincrome.run(url1, ps, config, -1, http_tools=ht)

@@ -14,6 +14,28 @@ class WhitelineTests(unittest.TestCase):
     def extract(self, content):
         return start_extract('https://www.whitelinemod.com/shop/chair/', content, self.cfg, 'test')
 
+    def test_saved_pages_reach_and_extract_a_product(self):
+        config = json.loads((Path(__file__).parents[1] / 'configs/whitelinemod.json').read_text())
+        fixtures = Path(__file__).parent / 'fixtures/whitelinemod'
+        category_url = 'https://www.whitelinemod.com/product-category/shop/living-room/accent-chairs/'
+        product_url = 'https://www.whitelinemod.com/shop/special/clearance/perla-swivel-accent-chair-2/'
+
+        categories = get_links_from_page(config['initial_url'],
+                                         (fixtures / 'categories.html').read_text(encoding='utf-8'),
+                                         config['links'], 1, website_name='test')
+        self.assertIn((0, category_url), {(link.link_type, link.url) for link in categories})
+
+        listing = get_links_from_page(category_url, (fixtures / 'listing.html').read_text(encoding='utf-8'),
+                                     config['links'], 1, website_name='test')
+        self.assertIn((1, product_url), {(link.link_type, link.url) for link in listing})
+
+        product = start_extract(product_url, (fixtures / 'perla.html').read_text(encoding='utf-8'),
+                                config['products'], 'test')
+        self.assertEqual(product.name, 'Perla Swivel Accent Chair')
+        self.assertEqual((product.category1, product.category2), ('Living', 'Accent Chairs'))
+        self.assertEqual([variant.product_code for variant in product.variants],
+                         ['CH2009F-DGRY', 'CH2009F-WHT'])
+
     def test_variants_keep_their_own_sku_stock_price_and_images(self):
         data = [
             {'sku': 'CH2009F-DGRY', 'variation_id': 1, 'attributes': {'attribute_pa_color': 'dark-grey'},
@@ -73,6 +95,28 @@ class WhitelineTests(unittest.TestCase):
         for markup in ['<strong>quilted</strong>', '<ul>', '<li>Chrome legs</li>', '<ol>', '<table>']:
             self.assertIn(markup, product.description)
         self.assertNotIn('Unrelated recommended product', product.description)
+
+    def test_categories_follow_taxonomy_urls_instead_of_promotion_order(self):
+        cases = [
+            ('''<a href="/product-category/highlights/top-seller/">Top Seller</a>
+                  <a href="/product-category/living-room/accent-chairs/">Accent Chairs</a>
+                  <a href="/product-category/living-room/">Living</a>''', 'Living', 'Accent Chairs'),
+            ('''<a href="/product-category/special/as-is-sale/">As Is Sale</a>
+                  <a href="/product-category/bedroom/king-beds/">King Beds</a>''', 'Bedroom', 'King Beds'),
+            ('''<a href="/product-category/ocassional/mirrors/">Mirrors</a>''',
+             'Occasional', 'Mirrors'),
+            ('''<a href="/product-category/bedroom/mirror-collection/">Mirrors</a>''',
+             'Bedroom', 'Mirrors'),
+            ('''<a href="/product-category/outdoor/outdoor-lounge/outdoor-chair/">Outdoor Chair</a>
+                  <a href="/product-category/outdoor/outdoor-lounge/">Outdoor Lounge</a>''',
+             'Outdoor', 'Outdoor Lounge'),
+        ]
+        for links, category1, category2 in cases:
+            with self.subTest(category1=category1, category2=category2):
+                content = ('<html><body><h1 class="product_title">Item</h1><span class="sku">A1</span>'
+                           '<span class="posted_in">' + links + '</span></body></html>')
+                product = self.extract(content)
+                self.assertEqual((product.category1, product.category2), (category1, category2))
 
     def test_unavailable_or_invalid_variant_data_fails(self):
         for value in ['false', '[]', 'broken']:

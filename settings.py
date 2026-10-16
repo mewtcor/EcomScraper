@@ -7,8 +7,7 @@ import os
 from tornado.options import define, options, Error
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-STATIC_ROOT = os.path.join(ROOT, 'static')
-TEMPLATE_ROOT = os.path.join(ROOT, 'templates')
+TEMPLATE_ROOT = os.path.join(ROOT, 'react', 'build')
 
 # Tornado command-line parsing.
 # http://www.tornadoweb.org/en/stable/options.html
@@ -23,11 +22,9 @@ except Error as ex:
 # Settings for tornado.web.Application
 settings = dict(
     template_path=TEMPLATE_ROOT,
-    static_path=STATIC_ROOT,
-    # TODO: Enable it back before production.
-    # xsrf_cookies=True,
-    cookie_secret="uPdXMNxHih5627ByFi4J2IAO7uA5iRjbNFV4ko97",
-    login_url="/login",
+    xsrf_cookies=True,
+    xsrf_cookie_kwargs=dict(samesite='Strict'),
+    login_url="/",
     debug=options.debug,
     compress_response=True  # Enable GZIP compression
 )

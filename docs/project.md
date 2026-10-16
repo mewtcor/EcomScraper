@@ -25,8 +25,7 @@ run is merged into the website's permanent snapshot. There is no separate task q
   [database/schema.sql](../database/schema.sql) defines core tables, and
   [database/ui.sql](../database/ui.sql) adds UI schema support and the demo supplier.
 - [react/](../react/) contains frontend source and an esbuild build script.
-  [templates/](../templates/) and [static/](../static/) contain pages and assets.
-  The frontend bundle is generated under `react/build/static/`.
+  The generated page and assets are served from `react/build/`.
 - [setup_local.py](../setup_local.py), [scrape.py](../scrape.py), and
   [start-server.ps1](../start-server.ps1) provide database setup, bounded CLI scraping,
   and local startup. `Start ecomscraper.cmd` invokes the PowerShell launcher.
@@ -54,9 +53,11 @@ configuration stored in PostgreSQL to change an already seeded target.
 
 [scraper/config.py](../scraper/config.py) reads `DATABASE_URL` from the environment
 first, otherwise using the local URL file. `USER_AGENT` can also be overridden in
-the environment. Dispatcher interval, pause, and work-table retention settings are
-constants in that module. The default server cycle interval is ten seconds;
-an interval below one disables its periodic callback.
+the environment. Set `DISPATCHER_RUN_INTERVAL` to an integer number of seconds to
+change how often the server checks for scheduled scrapes. It defaults to 10;
+zero or less disables automatic checks. Set it before starting the server, for example
+`$env:DISPATCHER_RUN_INTERVAL = '30'` in PowerShell. Restart the server after
+changing it. Pause and work-table retention settings remain constants.
 
 For an existing PostgreSQL database, apply `database/schema.sql`, then
 `database/ui.sql`, using a role allowed to create and alter the schema. Supply the
@@ -149,8 +150,7 @@ synchronous test-product controls; other interactive sites need their own
 extractor and appropriate waits. The supplier modules that used Selenium 3's
 `find_element_by_*` methods were removed in the Selenium 4 cleanup; recover one
 from git history and migrate it to `find_element(By.X, ...)` before reuse.
-`scraper/auth.py` still uses the removed calls and needs migrating before any
-configuration relies on target-site authentication.
+`scraper/auth.py` uses Selenium 4 locators for browser-based supplier login.
 
 Run `.\env\Scripts\python.exe tests/verify_dynamic_product.py` to verify the
 Mercedes product's 12 combinations without creating a scrape run or writing to

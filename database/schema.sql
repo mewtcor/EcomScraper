@@ -29,15 +29,17 @@ CREATE TABLE IF NOT EXISTS t_links_work (
 );
 CREATE TABLE IF NOT EXISTS t_products (
  product_id bigserial PRIMARY KEY, name text NOT NULL, description text,
- category1 text, category2 text, supplier_name text, url text NOT NULL,
+ category1 text, category2 text, category3 text, supplier_name text, url text NOT NULL,
  website_id bigint NOT NULL REFERENCES t_website, UNIQUE(website_id, url, name)
 );
 CREATE TABLE IF NOT EXISTS t_products_work (
  product_work_id bigserial PRIMARY KEY, name text NOT NULL, description text,
- category1 text, category2 text, supplier_name text, url text NOT NULL,
+ category1 text, category2 text, category3 text, supplier_name text, url text NOT NULL,
  run_id bigint NOT NULL REFERENCES t_scrape_run, permanent_product_id bigint,
  UNIQUE(run_id, url, name)
 );
+ALTER TABLE t_products ADD COLUMN IF NOT EXISTS category3 text;
+ALTER TABLE t_products_work ADD COLUMN IF NOT EXISTS category3 text;
 CREATE TABLE IF NOT EXISTS t_product_variants (
  variant_id bigserial PRIMARY KEY, website_id bigint NOT NULL REFERENCES t_website,
  product_id bigint NOT NULL REFERENCES t_products, product_code text NOT NULL,

@@ -9,8 +9,6 @@ url_patterns = [
      {'path': str(Path(__file__).resolve().parent / 'react' / 'build' / 'static')}),
 
     (r'/', IndexPageHandler),
-    (r'/restart', RestartHandler),
-    (r'/debug/?(\w*)/?', DebugHandler),
     (r'/api/v1/runs/?(\w*)/?', ScrapeRunsApiHandler),
     (r'/api/v1/logs/?(\w*)/?', LogsApiHandler),
     (r'/api/v1/links/?(\w*)/?', LinksApiHandler),

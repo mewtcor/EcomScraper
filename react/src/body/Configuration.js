@@ -15,6 +15,8 @@ const CONFIG_TEMPLATE_PRODUCTS = JSON.stringify({
   product_selectors: {
     name: {rules: '', xpath: '', kwargs: {}},
     category1: {rules: '', xpath: '', kwargs: {}},
+    category2: {rules: '', xpath: '', kwargs: {}},
+    category3: {rules: '', xpath: '', kwargs: {}},
     description: {rules: 'noHtml noNewLines strip', xpath: '', kwargs: {}},
     image_file_name_1: {rules: 'strip', xpath: '', kwargs: {}}
   },
@@ -466,6 +468,9 @@ class Configuration extends React.Component {
 	  title: 'Category 2',
 	  index: 'category_2'
 	},{
+	  title: 'Category 3',
+	  index: 'category_3'
+	},{
 	  title: 'Url',
 	  index: 'url',
 	  flex: 1
@@ -502,7 +507,7 @@ class Configuration extends React.Component {
 	}];
   }
   
-  loadDataInCombos(supplier_id) {
+  loadDataInCombos(supplier_id, site_id) {
 	var me = this;
 	  
 	$.ajax({
@@ -525,10 +530,8 @@ class Configuration extends React.Component {
 		combo.setData(suppliers);
 		
 		if(supplier_id){
-		  var sites = me.sitesMap[supplier_id].sites,
-		    comboSites = Fancy.getWidget('configuration-combo-sites');
-		  
-		  comboSites.setData(sites);
+		  combo.set(supplier_id);
+		  if(site_id) Fancy.getWidget('configuration-combo-sites').set(site_id);
 		}
 		else restoreSelection('configurationSelection', suppliers, combo, Fancy.getWidget('configuration-combo-sites'));
 	  }
@@ -753,7 +756,7 @@ class Configuration extends React.Component {
 	 const currentUrl = retryRequest ? retryRequest.current_url : fieldCurrentUrl.get();
 	 this.previewRequestData = retryRequest || {current_url: currentUrl,
 	   dynamic_content: Fancy.getWidget('run-button-dynamic').get(), config_links: configLinks, config_products: configProducts};
-	 const productPatterns = (JSON.parse(configLinks).products || {}).regexps || [];
+	 const productPatterns = ((JSON.parse(configLinks).products || {}).regexps || []).filter(pattern => pattern.trim());
 	 const previewTab = !productPatterns.length || productPatterns.some(pattern => new RegExp(pattern).test(currentUrl))
 	   ? 'products' : 'links';
 	 saveWorkspace('previewTab', previewTab);
@@ -903,7 +906,7 @@ class Configuration extends React.Component {
 				  var supplier_id = response.data.supplier_id;
 				  var errorField = Fancy.getWidget('configuration-supplier-error');
 				  
-				  self.loadDataInCombos();
+				  self.loadDataInCombos(supplier_id);
 				  errorField.hide();
 				},
 				error: function(response){
@@ -984,7 +987,8 @@ class Configuration extends React.Component {
 				  me.hide();
 				  var errorField = Fancy.getWidget('configuration-site-error');
 				  
-				  self.loadDataInCombos(self.activeSupplier);
+				  self.loadDataInCombos(self.activeSupplier, response.data.website_id);
+				  document.querySelector('.configuration-settings').open = true;
 				  errorField.hide();
 				},
 				error: function(response){

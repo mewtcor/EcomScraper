@@ -80,7 +80,7 @@ for (const outcome of ['success', 'error', 'cleared']) {
   }
 }
 console.log('Preview loading checks passed: success, failure, and cleared selection.');
-widgets['configuration-links-textarea'].get = () => JSON.stringify({products: {regexps: ['^https://example.com/product/']}});
+widgets['configuration-links-textarea'].get = () => JSON.stringify({products: {regexps: ['', '^https://example.com/product/']}});
 for (const [url, tab] of [['https://example.com/category/chairs/', 'links'],
   ['https://example.com/product/chair/', 'products']]) {
   widgets['configuration-current-url-field'].get = () => url;
@@ -92,6 +92,10 @@ for (const [url, tab] of [['https://example.com/category/chairs/', 'links'],
   assert.equal(focusedTab, 'preview-tab-' + tab);
   request.complete();
 }
+widgets['configuration-links-textarea'].get = () => JSON.stringify({products: {regexps: ['']}});
+configuration.onProcessClick();
+assert.equal(configuration.state.previewTab, 'products');
+request.complete();
 console.log('Category and product previews select and focus the correct tab.');
 const failedRequest = request.data;
 const savedUrlGetter = widgets['configuration-current-url-field'].get;

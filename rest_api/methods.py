@@ -292,7 +292,7 @@ def api_data(db, website_id):
 
     cursor = yield db.execute('''
                                SELECT tpv.variant_id, tpv.product_code, tpv.additional, tp.name, tp.url,
-                               tp.description, tp.category1, tp.category2, (select array(
+                               tp.description, tp.category1, tp.category2, tp.category3, (select array(
                                    SELECT filename
                                    FROM scraper.t_variant_images tvi
                                    WHERE tvi.variant_id=tpv.variant_id)) AS images
@@ -306,7 +306,7 @@ def api_data(db, website_id):
 def api_variant(db, variant_id):
     cursor = yield db.execute('''
                                    SELECT tpv.variant_id, tpv.product_code, tpv.additional, tp.name, tp.url,
-                                   tp.description, tp.category1, tp.category2, (select array(
+                                   tp.description, tp.category1, tp.category2, tp.category3, (select array(
                                        SELECT filename
                                        FROM scraper.t_variant_images tvi
                                        WHERE tvi.variant_id=tpv.variant_id)) AS images
@@ -317,27 +317,27 @@ def api_variant(db, variant_id):
     return cursor.fetchall()
 
 @api_request
-def api_update_variant(db, variant_id, product_code, additional, name, url, description, category1, category2, images):
+def api_update_variant(db, variant_id, product_code, additional, name, url, description, category1, category2, category3, images):
     cursor = yield db.execute('''
                                   UPDATE scraper.t_product_variants SET product_code=%s, additional=%s WHERE variant_id=%s
                               ''', [product_code, additional, variant_id])
 
     cursor = yield db.execute('''
-                                 UPDATE scraper.t_products tp SET name=%s, url=%s, description=%s, category1=%s,category2=%s
+                                 UPDATE scraper.t_products tp SET name=%s, url=%s, description=%s, category1=%s,category2=%s,category3=%s
                                  FROM  scraper.t_product_variants tpv
                                  WHERE tpv.product_id=tp.product_id AND tpv.variant_id=%s                                                             
-                             ''', [name, url, description, category1, category2, variant_id])
+                             ''', [name, url, description, category1, category2, category3, variant_id])
 
     return {'status': 'ok'}
 
 
 @api_request
-def api_add_variant(db, website_id, product_code, additional, name, url, description, category1, category2, images):
+def api_add_variant(db, website_id, product_code, additional, name, url, description, category1, category2, category3, images):
     cursor = yield db.execute('''
-                                  INSERT INTO scraper.t_products (website_id, name, url, description, category1, category2)
-                                  VALUES (%s,%s,%s,%s,%s,%s)
+                                  INSERT INTO scraper.t_products (website_id, name, url, description, category1, category2, category3)
+                                  VALUES (%s,%s,%s,%s,%s,%s,%s)
                                   RETURNING product_id;
-                              ''', [website_id, name, url, description, category1, category2])
+                              ''', [website_id, name, url, description, category1, category2, category3])
     product_id = cursor.fetchone()['product_id']
 
     cursor = yield db.execute('''INSERT INTO  scraper.t_product_variants (product_id, website_id, product_code, additional)

@@ -42,7 +42,7 @@ class SaftechincProductsExtractor:
             raise e
 
     def __create_product_object(self):
-        product_named_tuple = collections.namedtuple('product', 'name, description, category1, category2,'
+        product_named_tuple = collections.namedtuple('product', 'name, description, category1, category2, category3,'
                                                                 ' supplier_name, url, variants')
 
         product_named_tuple.name = self.__apply_many_selectors(self.json_cfg['product_selectors']['name'])
@@ -56,6 +56,11 @@ class SaftechincProductsExtractor:
         else:
             product_named_tuple.category2 = None
 
+        if self.json_cfg['product_selectors'].get('category3'):
+            product_named_tuple.category3 = self.__apply_many_selectors(self.json_cfg['product_selectors']['category3'])
+        else:
+            product_named_tuple.category3 = None
+
         if 'supplier_name' in self.json_cfg['product_selectors']:
             product_named_tuple.supplier_name = self.json_cfg['product_selectors']['supplier_name']
 
@@ -68,13 +73,14 @@ class SaftechincProductsExtractor:
         for variant in product_named_tuple.variants:
             add = json.loads(variant.additional)
             if 'size' in add:
-                new_product = collections.namedtuple('product', 'name, description, category1, category2,'
+                new_product = collections.namedtuple('product', 'name, description, category1, category2, category3,'
                                                                 ' supplier_name, url, variants')
 
                 new_product.name = f'{product_named_tuple.name} {add["size"]}'
                 new_product.variants = [variant]
                 new_product.category1 = product_named_tuple.category1
                 new_product.category2 = product_named_tuple.category2
+                new_product.category3 = product_named_tuple.category3
                 new_product.description = product_named_tuple.description
                 new_product.url = product_named_tuple.url
                 new_product.supplier_name = product_named_tuple.supplier_name

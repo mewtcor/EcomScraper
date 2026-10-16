@@ -24,6 +24,7 @@
   },
   "products": {
     "custom_module": "WhitelineModProductExtractor",
+    "category_links_xpath": "//span[contains(concat(\" \",normalize-space(@class),\" \"),\" posted_in \")]/a[contains(@href,\"/product-category/\")]",
     "variant_settings": {
       "xpath": "//body",
       "product_code": ".//span[contains(concat(\" \",normalize-space(@class),\" \"),\" sku \")]/text()",
@@ -41,16 +42,6 @@
         "kwargs": {
           "multiline": true
         }
-      },
-      "category1": {
-        "xpath": "(//span[@class=\"posted_in\"]/a)[1]/text()",
-        "rules": "noNewLines strip",
-        "kwargs": {}
-      },
-      "category2": {
-        "xpath": "(//span[@class=\"posted_in\"]/a)[2]/text()",
-        "rules": "noNewLines strip",
-        "kwargs": {}
       },
       "supplier_name": "Whiteline Modern Living",
       "image_file_name_1": {

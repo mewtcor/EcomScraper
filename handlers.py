@@ -1,7 +1,6 @@
 import csv
 import io
 import os
-import logging
 import re
 import traceback
 from urllib.parse import urlparse
@@ -9,7 +8,6 @@ from tornado import gen, iostream
 import tornado.websocket
 from tornado.escape import json_decode
 from tornado.ioloop import PeriodicCallback
-import subprocess
 import tempfile
 from rest_api.methods import *
 from scraper.links_extractor import get_links_from_page
@@ -26,34 +24,12 @@ class BaseHandler(tornado.web.RequestHandler):
             return True
 
 
-class DebugHandler(BaseHandler):
-
-    def get(self, *args, **kwargs):
-        debug_pause = self.get_argument("debug_pause")
-        set_config_pause(debug_pause)
-        self.finish('ok')
-
-
-class RestartHandler(BaseHandler):
-
-    def get(self, *args, **kwargs):
-        import subprocess
-        cmd = ['systemctl', 'restart', 'scraper']
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-
-        o, e = proc.communicate()
-
-        logging.info('Output: ' + o.decode('ascii'))
-        logging.error('Error: ' + e.decode('ascii'))
-
-        self.finish(str(proc.returncode))
-
-
 class IndexPageHandler(BaseHandler):
 
     def get(self):
-        self.set_secure_cookie("user", "admin")
-        self.render("../react/build/index.html")
+        self.set_secure_cookie("user", "admin", httponly=True, samesite='Strict')
+        self.xsrf_token
+        self.render("index.html")
 
 
 
@@ -65,18 +41,8 @@ class RestApiHandler(BaseHandler):
 
     def set_default_headers(self):
         self.set_header('Content-Type', 'application/json')
-        self.set_header("Access-Control-Allow-Origin", "*")
-        self.set_header("Access-Control-Allow-Headers", "*")
-        self.set_header('Access-Control-Allow-Methods', "*")
 
 
-
-
-    #TODO: Try to remove OPTIONS handler.
-    def options(self, arg):
-        print('OPT', arg)
-        self.set_status(204)
-        self.finish()
 
 
 class ScrapeRunsApiHandler(RestApiHandler):
@@ -212,41 +178,63 @@ class ConfigApiHandler(RestApiHandler):
     @gen.coroutine
     @tornado.web.authenticated
     def post(self, website_id):
-        def is_json(myjson):
-            try:
-                json_object = json.loads(myjson)
-            except ValueError as e:
+        def nonblank(value):
+            return isinstance(value, str) and bool(value.strip())
+
+        def valid_links(links):
+            if not isinstance(links, dict):
                 return False
+            for kind in ('categories', 'products'):
+                section = links.get(kind)
+                if not isinstance(section, dict):
+                    return False
+                xpaths = section.get('xpaths')
+                regexps = section.get('regexps')
+                if not isinstance(xpaths, list) or not all(isinstance(path, str) for path in xpaths):
+                    return False
+                if kind == 'products' and not any(nonblank(path) for path in xpaths):
+                    return False
+                if not isinstance(regexps, list):
+                    return False
+                for regexp in regexps:
+                    if kind == 'categories' and isinstance(regexp, list) and len(regexp) == 2 and isinstance(regexp[1], str):
+                        regexp = regexp[0]
+                    if not isinstance(regexp, str):
+                        return False
             return True
 
-        def valid_config_products(config):
-            if not is_json(config):
-                return False
+        def configured(value):
+            if isinstance(value, dict):
+                return nonblank(value.get('xpath'))
+            if isinstance(value, list):
+                return any(configured(item) for item in value)
+            return False
 
-            if "product_selectors" in config:
-                return True
+        try:
+            data = json_decode(self.request.body)
+            config_links = json_decode(data['config_links'])
+            config_products = json_decode(data['config_products'])
+            links = json_decode(config_links)
+            products = json_decode(config_products)
+            initial_url = data['initial_url']
+            dynamic_content = data['dynamic_content']
+        except (KeyError, TypeError, ValueError):
+            self.set_status(400)
+            self.finish(json_encode({'error': 'Config is not valid'}))
+            return
 
-        def valid_config_links(config):
-            if not is_json(config):
-                return False
+        selectors = products.get('product_selectors') if isinstance(products, dict) else None
+        variants = products.get('variant_settings') if isinstance(products, dict) else None
+        if not (valid_links(links) and isinstance(selectors, dict) and
+                isinstance(variants, dict) and nonblank(variants.get('product_code')) and
+                any(configured(selectors.get(field)) for field in
+                    ('name', 'category1', 'category2', 'category3', 'description', 'image_file_name_1'))):
+            self.set_status(400)
+            self.finish(json_encode({'error': 'Config needs a product URL XPath, a product code, and a name, category, description, or image selector'}))
+            return
 
-            if "categories" in config and "products" in config:
-                return True
-
-        data = json_decode(self.request.body)
-        config_links = json_decode(data['config_links'])
-        config_products = json_decode(data['config_products'])
-
-
-        error = False
-        if not (valid_config_links(config_links) and valid_config_products(config_products)):
-            status = 500
-            response = json_encode({'error': 'Config is not valid'})
-            error = True
-
-        if not error:
-            response, status = yield from api_set_config(self.db, website_id, data['initial_url'], config_links,
-                                                                          config_products, data['dynamic_content'])
+        response, status = yield from api_set_config(self.db, website_id, initial_url, config_links,
+                                                      config_products, dynamic_content)
         self.set_status(status)
         self.finish(response)
 
@@ -275,12 +263,12 @@ class VariantsApiHandler(RestApiHandler):
         if variant_id:
             response, status = yield from api_update_variant(self.db, variant_id, data['product_code'], data['additional'],
                                                              data['name'], data['url'], data['description'],
-                                                             data['category1'], data['category2'], data['images'])
+                                                             data['category1'], data['category2'], data.get('category3'), data['images'])
         else:
             response, status = yield from api_add_variant(self.db, data['website_id'], data['product_code'],
                                                              data['additional'],
                                                              data['name'], data['url'], data['description'],
-                                                             data['category1'], data['category2'], data['images'])
+                                                             data['category1'], data['category2'], data.get('category3'), data['images'])
         self.set_status(status)
         self.finish(response)
 
@@ -312,7 +300,8 @@ class ProcessApiHandler(RestApiHandler):
                     links_config = json_decode(data['config_links'])
                     products_config = json_decode(data['config_products'])
                     links = get_links_from_page(url, page_html, links_config, 0)
-                    patterns = links_config.get('products', {}).get('regexps', [])
+                    patterns = [pattern for pattern in links_config.get('products', {}).get('regexps', [])
+                                if pattern.strip()]
                     if patterns and not any(re.search(pattern, url) for pattern in patterns):
                         products_config.pop('custom_module', None)
                     product = start_extract(url, page_html, products_config, '-', http_tools=http_tools)
@@ -340,7 +329,8 @@ class ProcessApiHandler(RestApiHandler):
                "description": product.description,
                "url": product.url,
                "category_1": product.category1,
-               "category_2": product.category2
+               "category_2": product.category2,
+               "category_3": getattr(product, 'category3', None)
                }]
 
 
@@ -362,7 +352,8 @@ class GetScrapingResultsHandler(BaseHandler):
     def export_to_csv(self, website_id, limit, offset=0):
         cursor = yield self.db.execute(f"""
             SELECT tp.name as productName, tp.description as productDescription, tp.category1 as productCategory1,
-              tp.category2 as productCategory2,  tp.supplier_name as moreInfoLinkDescription,
+              tp.category2 as productCategory2, tp.category3 as productCategory3,
+              tp.supplier_name as moreInfoLinkDescription,
               tp.url as moreInfoLink, tpv.product_code AS supplierCode, tpv.additional as customAttributes,
               (SELECT filename
                FROM scraper.t_variant_images tvi
@@ -449,10 +440,17 @@ class GetScrapingResultsHandler(BaseHandler):
         website_id = args[0]
         query = self.get_argument('q', '').strip().lower()
         category = self.get_argument('category', '')
+        category1 = self.get_argument('category1', '')
+        category2 = self.get_argument('category2', '')
+        category3 = self.get_argument('category3', '')
         self.export_where = '''tp.website_id=%s
             AND (%s='' OR strpos(lower(coalesce(tp.name,'')),%s)>0 OR strpos(lower(coalesce(tpv.product_code,'')),%s)>0)
-            AND (%s='' OR tp.category1=%s OR tp.category2=%s)'''
-        self.export_params = [website_id, query, query, query, category, category, category]
+            AND (%s='' OR tp.category1=%s OR tp.category2=%s OR tp.category3=%s)
+            AND (%s='' OR tp.category1=%s)
+            AND (%s='' OR tp.category2=%s)
+            AND (%s='' OR tp.category3=%s)'''
+        self.export_params = [website_id, query, query, query, category, category, category, category,
+                              category1, category1, category2, category2, category3, category3]
         cursor = yield self.db.execute(f'''
             SELECT count(*)
             FROM scraper.t_product_variants tpv

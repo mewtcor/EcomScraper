@@ -8,7 +8,7 @@ import {saveWorkspace, restoreSelection} from '../workspace';
 class Data extends React.Component {
   constructor(props) {
     super(props);
-    this.state = {products: [], query: '', category: '', loading: false, error: ''};
+    this.state = {products: [], query: '', category1: '', category2: '', category3: '', loading: false, error: ''};
 	
 	//this.loadDataInCombos();
 	
@@ -48,16 +48,29 @@ class Data extends React.Component {
                 disabled={!this.activeSite || this.state.loading}
                 onChange={event => this.setState({query: event.target.value}, () => this.applyFilters())} />
             </label>
-            <label>Category
-              <select value={this.state.category} disabled={!this.activeSite || this.state.loading}
-                onChange={event => this.setState({category: event.target.value}, () => this.applyFilters())}>
-                <option value="">All categories</option>
-                {[...new Set(this.state.products.flatMap(product => [product.category1, product.category2]).filter(Boolean))]
-                  .sort().map(category => <option key={category} value={category}>{category}</option>)}
+            <label>Category 1
+              <select value={this.state.category1} disabled={!this.activeSite || this.state.loading}
+                onChange={event => this.setState({category1: event.target.value, category2: '', category3: ''}, () => this.applyFilters())}>
+                <option value="">All category 1 values</option>
+                {this.getCategoryOptions(1).map(category => <option key={category} value={category}>{category}</option>)}
               </select>
             </label>
-            <button type="button" disabled={!this.state.query && !this.state.category}
-              onClick={() => this.setState({query: '', category: ''}, () => this.applyFilters())}>Clear filters</button>
+            <label>Category 2
+              <select value={this.state.category2} disabled={!this.activeSite || this.state.loading}
+                onChange={event => this.setState({category2: event.target.value, category3: ''}, () => this.applyFilters())}>
+                <option value="">All category 2 values</option>
+                {this.getCategoryOptions(2).map(category => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </label>
+            <label>Category 3
+              <select value={this.state.category3} disabled={!this.activeSite || this.state.loading}
+                onChange={event => this.setState({category3: event.target.value}, () => this.applyFilters())}>
+                <option value="">All category 3 values</option>
+                {this.getCategoryOptions(3).map(category => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </label>
+            <button type="button" disabled={!this.state.query && !this.state.category1 && !this.state.category2 && !this.state.category3}
+              onClick={() => this.setState({query: '', category1: '', category2: '', category3: ''}, () => this.applyFilters())}>Clear filters</button>
             <button type="button" disabled={this.state.loading || !this.getFilteredProducts().length}
               onClick={() => this.exportFiltered()}>Export visible rows</button>
           </div>
@@ -93,15 +106,25 @@ class Data extends React.Component {
       );
   }
 
+  getCategoryOptions(level) {
+    return [...new Set(this.state.products.filter(product =>
+      (level === 1 || !this.state.category1 || product.category1 === this.state.category1) &&
+      (level !== 3 || !this.state.category2 || product.category2 === this.state.category2))
+      .map(product => product['category' + level]).filter(Boolean))].sort();
+  }
+
   getFilteredProducts() {
     const query = this.state.query.trim().toLowerCase();
     return this.state.products.filter(product =>
       (!query || [product.name, product.product_code].some(value => (value || '').toLowerCase().includes(query))) &&
-      (!this.state.category || product.category1 === this.state.category || product.category2 === this.state.category));
+      (!this.state.category1 || product.category1 === this.state.category1) &&
+      (!this.state.category2 || product.category2 === this.state.category2) &&
+      (!this.state.category3 || product.category3 === this.state.category3));
   }
 
   exportFiltered() {
-    const filters = new URLSearchParams({q: this.state.query.trim(), category: this.state.category});
+    const filters = new URLSearchParams({q: this.state.query.trim(), category1: this.state.category1,
+      category2: this.state.category2, category3: this.state.category3});
     window.location.href = '/api/v1/csv/' + this.activeSite + '?' + filters;
   }
 
@@ -131,6 +154,9 @@ class Data extends React.Component {
 	},{
 	  title: 'Category2',
 	  index: 'category2'
+	},{
+	  title: 'Category3',
+	  index: 'category3'
 	},{
 	  title: 'Url',
 	  flex: 1,
@@ -263,7 +289,7 @@ class Data extends React.Component {
 	saveWorkspace('dataSelection', {supplier: this.activeSupplier, site: value});
 	
 	grid.showLoadMask();
-	this.setState({products: [], query: '', category: '', loading: true, error: ''}, () => this.applyFilters());
+	this.setState({products: [], query: '', category1: '', category2: '', category3: '', loading: true, error: ''}, () => this.applyFilters());
 	buttonSaveCSV.disable();
 	
 	$.ajax({
@@ -293,7 +319,7 @@ class Data extends React.Component {
 	delete this.activeSite;
 	
 	buttonSaveCSV.disable();
-	this.setState({products: [], query: '', category: '', loading: false, error: ''}, () => this.applyFilters());
+	this.setState({products: [], query: '', category1: '', category2: '', category3: '', loading: false, error: ''}, () => this.applyFilters());
 	grid.hideLoadMask();
   }
   
@@ -310,7 +336,7 @@ class Data extends React.Component {
 	combo.disable();
 	
 	buttonSaveCSV.disable();
-	this.setState({products: [], query: '', category: '', loading: false, error: ''}, () => this.applyFilters());
+	this.setState({products: [], query: '', category1: '', category2: '', category3: '', loading: false, error: ''}, () => this.applyFilters());
 	grid.hideLoadMask();
   }
   
