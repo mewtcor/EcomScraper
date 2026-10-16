@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
-    "fancygrid": "1.7.180",
+    "fancygrid": "1.7.44",
     "fancygrid-react": "1.0.3",
     "jquery": "^3.3.1",
     "react": "^16.4.1",
