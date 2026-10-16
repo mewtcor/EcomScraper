@@ -5,6 +5,27 @@ import $ from 'jquery';
 import {Fancy, Grid, Form} from 'fancygrid-react';
 import {readWorkspace, saveWorkspace, restoreSelection} from '../workspace';
 
+const CONFIG_TEMPLATE_LINKS = JSON.stringify({
+  products: {xpaths: [''], regexps: ['']},
+  categories: {xpaths: [], regexps: []}
+}, null, 2);
+
+const CONFIG_TEMPLATE_PRODUCTS = JSON.stringify({
+  variant_settings: {rules: '', xpath: '', product_code: ''},
+  product_selectors: {
+    name: {rules: '', xpath: '', kwargs: {}},
+    category1: {rules: '', xpath: '', kwargs: {}},
+    description: {rules: 'noHtml noNewLines strip', xpath: '', kwargs: {}},
+    image_file_name_1: {rules: 'strip', xpath: '', kwargs: {}}
+  },
+  additional_selectors: {
+    price: {index: 0, rules: '', xpath: ''},
+    availability: {index: 0, rules: '', xpath: ''}
+  }
+}, null, 2);
+
+const isBlankConfig = (config) => !config || Object.keys(config).length === 0;
+
 class Configuration extends React.Component {
   constructor(props) {
     super(props);
@@ -660,9 +681,13 @@ class Configuration extends React.Component {
 		fieldInitialUrl.enable();
 		fieldCurrentUrl.set(initial_url);
 		fieldCurrentUrl.enable();
-		fieldLinks.set(JSON.stringify(data.config_links).replace(/\{/g, '\{\n').replace(/\}/g, '\n\}'));
+		var isNewSite = isBlankConfig(data.config_links) && isBlankConfig(data.config_products);
+
+		fieldLinks.set(isNewSite ? CONFIG_TEMPLATE_LINKS :
+		  JSON.stringify(data.config_links).replace(/\{/g, '\{\n').replace(/\}/g, '\n\}'));
 		
-		fieldProducts.set(JSON.stringify(data.config_products).replace(/\{/g, '\{\n').replace(/\}/g, '\n\}'));
+		fieldProducts.set(isNewSite ? CONFIG_TEMPLATE_PRODUCTS :
+		  JSON.stringify(data.config_products).replace(/\{/g, '\{\n').replace(/\}/g, '\n\}'));
 		
 		iframe.src = initial_url;
 		
@@ -829,7 +854,15 @@ class Configuration extends React.Component {
   
   onClickNewSupplier() {
 	var self = this;
-	  
+
+	Fancy.getWidget('configuration-combo-suppliers').clear();
+	this.onSupplierClear();
+	this.onSiteClear();
+	Fancy.getWidget('configuration-initial-url-field').set('');
+	Fancy.getWidget('configuration-current-url-field').set('');
+	Fancy.getWidget('configuration-links-textarea').set(CONFIG_TEMPLATE_LINKS);
+	Fancy.getWidget('configuration-products-textarea').set(CONFIG_TEMPLATE_PRODUCTS);
+
 	if(!this.formNewSupplier){
 	  this.formNewSupplier = new Fancy.Form({
 		 theme: 'scrapper',
