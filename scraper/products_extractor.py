@@ -57,11 +57,8 @@ def start_extract(url, page_html, json_cfg, website_name, custom_module=None, ht
         product_extrcator = module.DannerProductExtractor(http_tools)
 
     if custom_module == 'WhitelineModProductExtractor':
-        spec = importlib.util.spec_from_file_location('scraper.custom_modules.whitelinemod_product',
-                                                      'scraper/custom_modules/whitelinemod_product.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        product_extrcator = module.WhitelineModProductExtractor(http_tools)
+        from scraper.custom_modules.whitelinemod_product import WhitelineModProductExtractor
+        product_extrcator = WhitelineModProductExtractor(http_tools)
 
     return product_extrcator.run(url, page_html, json_cfg, website_name)
 

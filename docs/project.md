@@ -111,23 +111,21 @@ actual target HTML before starting a run.
 ### Dynamic products and option clicks
 
 For Whiteline Modern Living, use `configs/whitelinemod.json`: set the initial URL
-to `https://www.whitelinemod.com/shop-categories/`, copy its `links` and `products`
-objects into Configuration, and enable **Dynamic**. The config follows category
-and pagination links and selects `WhitelineModProductExtractor`. Direct HTTP
-requests returned 403 during validation, even with product HTML in the response.
-Selectors and both Perla variants were verified against that downloaded HTML;
-live Chrome navigation timed out on both the category and product pages in this
-environment. A complete live scrape has not been verified.
+to `https://whitelinemod.com/shop`, copy its `links` and `products` objects into
+Configuration, and leave **Dynamic** off. The storefront (rebuilt on Odoo in
+October 2026) renders everything server-side. The config follows the
+`/shop/page/N` pagination links, collects `/shop/<slug>-<id>` product links, and
+selects `WhitelineModProductExtractor`.
 
-Whiteline's WooCommerce pages embed variant JSON. The extractor saves each SKU
-with its option name, selected-option URL, price, regular price, stock status,
-quantity limit, description, and variant images. The `stock_quantity` field is
-WooCommerce's `max_qty` purchase limit; it can be empty when stock is unbounded.
-Simple products use the normal XPath extractor; older text-node SKU configs
-still work. Empty or AJAX-only variant data causes a failed extraction rather
-than saving an incomplete parent product. Prices reflect the fetched session.
+The extractor saves one variant per non-empty SKU from the page's `data-wl-skus`
+list, named by SKU because the page does not map variant ids to colour or
+material labels. Each variant carries its spec rows and sale badge; the selected
+variant also gets the full image gallery, the others their main image. Categories
+come from the menu tree on the page (top category, subcategory, then the product's
+own category). Prices need a dealer login and are not saved. A page with no SKUs
+fails extraction rather than saving an incomplete parent product.
 Run `.\env\Scripts\python.exe -m unittest discover -s tests -p test_whitelinemod.py -v`
-for the focused checks.
+for the focused checks. A complete live scrape of the new site has not been run.
 
 The **Dynamic** switch loads pages in headless Chrome through Selenium 4.
 Selenium Manager supplies a matching driver; installed Chrome and network access
