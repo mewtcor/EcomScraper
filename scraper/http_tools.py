@@ -37,7 +37,7 @@ class HttpTools:
         self.dynamic_scraper = None
 
     def get_page_html(self, url, use_selenium=False, cookies=None, wait_until_load_element=None, selenium_driver=None,
-                      max_get_url_attempts=3, dynamic_params=None):
+                      max_get_url_attempts=3, dynamic_params=None, max_page_bytes=None):
         response_info = None
         status_code = None
         page_html = None
@@ -63,6 +63,11 @@ class HttpTools:
                         self.dynamic_scraper = DynamicScraper()
                     self.dynamic_scraper.get(url, selenium_driver, cookies=cookies, dynamic_params=dynamic_params)
                     page_html = self.dynamic_scraper.current_webdriver.page_source
+                    if max_page_bytes:
+                        from scraper.selector_picker import validate_page_url
+                        validate_page_url(self.dynamic_scraper.current_webdriver.current_url)
+                    if max_page_bytes and len(page_html.encode('utf-8')) > max_page_bytes:
+                        raise ValueError('Page is too large for the selector picker')
                 except Exception as ex:
                     logging.error(f'Error in selenium: {str(ex)}. Try again.')
                     self.close()
@@ -82,16 +87,29 @@ class HttpTools:
 
                     cookies = jar
 
-                response = requests.get(url, headers=self.headers, cookies=cookies, timeout=30)
-                status_code = response.status_code
-                if status_code == 200:
-                    if response.encoding == 'ISO-8859-1':
-                        from lxml import html
-                        response.encoding = html.fromstring(response.content).getroottree().docinfo.encoding
-                    page_html = response.text
-                    response_info = str({name: value for name, value in response.headers.items()
-                                         if name.lower() != 'set-cookie'})
-                    break
+                response = requests.get(url, headers=self.headers, cookies=cookies, timeout=30,
+                                        stream=bool(max_page_bytes), allow_redirects=not bool(max_page_bytes))
+                try:
+                    status_code = response.status_code
+                    if status_code == 200:
+                        if max_page_bytes:
+                            chunks = []
+                            size = 0
+                            for chunk in response.iter_content(65536):
+                                size += len(chunk)
+                                if size > max_page_bytes:
+                                    raise ValueError('Page is too large for the selector picker')
+                                chunks.append(chunk)
+                            response._content = b''.join(chunks)
+                        if response.encoding == 'ISO-8859-1':
+                            from lxml import html
+                            response.encoding = html.fromstring(response.content).getroottree().docinfo.encoding
+                        page_html = response.text
+                        response_info = str({name: value for name, value in response.headers.items()
+                                             if name.lower() != 'set-cookie'})
+                        break
+                finally:
+                    response.close()
 
             sleep(5 * attempt)
 

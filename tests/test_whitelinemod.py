@@ -77,21 +77,33 @@ class WhitelineTests(unittest.TestCase):
         self.assertIn('Seating Details', green['specifications'])
         self.assertNotIn('d-none', green['specifications'])
 
-    def test_each_condition_offer_is_its_own_variant(self):
-        product = self.rocca()
+    def test_offers_sharing_a_sku_keep_only_the_one_in_stock(self):
+        with self.assertLogs(level='WARNING') as logs:
+            product = self.rocca()
+        self.assertIn('SKU AW1280 is shared by 2 offers', logs.output[0])
         self.assertEqual(product.description, 'Rocca 47 x 24 each piece triptych acrylic color painting')
-        new, open_box = product.variants
-        self.assertEqual((new.product_code, new.name, open_box.product_code, open_box.name),
-                         ('AW1280', 'Condition', 'AW1280-NOP', 'Condition'))
-        new_details, open_box_details = json.loads(new.additional), json.loads(open_box.additional)
-        self.assertEqual((new_details['variant_option'], new_details['stock'], new_details['stock_quantity']),
-                         ('New', 'Out of Stock', 0))
-        self.assertEqual(open_box_details['variant_option'], 'Open Box, 1 available $329.20')
-        self.assertEqual((open_box_details['stock'], open_box_details['stock_quantity']),
-                         ('Open Box: 1 available, ready to ship in 1 day(s)', 1))
-        self.assertEqual(new_details['short_description'], 'Rocca 47 x 24 each piece triptych acrylic color painting')
-        self.assertIn('Multicolored', new_details['specifications'])
-        self.assertEqual(new.images, open_box.images)
+        (open_box,) = product.variants
+        self.assertEqual(open_box.product_code, 'AW1280')
+        details = json.loads(open_box.additional)
+        self.assertEqual((details['variant_option'], details['stock_quantity']), ('Open Box', 1))
+        self.assertEqual(details['stock'], 'Open Box: 1 available, ready to ship in 1 day(s)')
+        self.assertEqual(details['short_description'], 'Rocca 47 x 24 each piece triptych acrylic color painting')
+        self.assertIn('Multicolored', details['specifications'])
+
+    def test_shared_sku_with_no_clear_winner_is_skipped(self):
+        self.info['156:nop']['free_qty'] = 0
+        with self.assertLogs(level='WARNING'):
+            self.assertEqual(self.rocca().variants, [])
+
+    def test_same_code_on_different_variants_is_flagged_and_skipped(self):
+        content = ('<html><body><h1 itemprop="name">Pair</h1><input class="product_template_id" value="5">'
+                   '<p class="o_wl_pdp_sku" data-wl-skus=\'{"5": "P1", "6": "P1", "7": "P2"}\'></p></body></html>')
+        for variant_id in '567':
+            self.info[variant_id] = {'display_name': 'Pair (Color)', 'free_qty': 1}
+        with self.assertLogs(level='WARNING') as logs:
+            variants = self.extract(content).variants
+        self.assertIn('Code P1 is on 2 variants', logs.output[0])
+        self.assertEqual([v.product_code for v in variants], ['P2'])
 
     def test_variants_without_a_sku_are_skipped(self):
         content = ('<html><body><h1 itemprop="name">Pair</h1><input class="product_template_id" value="5">'
@@ -104,7 +116,7 @@ class WhitelineTests(unittest.TestCase):
         self.assertEqual((product.category1, product.category2, product.category3), ('Living', 'Sofas', ''))
 
         menu = ('<a href="/shop/category/129">PEBL Outdoor</a>'
-                '<a href="/shop/category/outdoor-69">Outdoor</a>'
+                '<a href="/shop/category/outdoor-69">Outdoor</a><a href="/shop/category/outdoor-69">View all</a>'
                 '<a href="/shop/category/pebl-outdoor-lounge-collections-137">Lounge Collections</a>'
                 '<a href="/shop/category/pebl-outdoor-lounge-collections-haven-collection-139">Haven Collection</a>')
         self.info['9'] = {'display_name': 'Haven Chair', 'free_qty': 1}
@@ -114,6 +126,18 @@ class WhitelineTests(unittest.TestCase):
         product = self.extract(content)
         self.assertEqual((product.category1, product.category2, product.category3),
                          ('PEBL Outdoor', 'Lounge Collections', 'Haven Collection'))
+
+    def test_category_missing_from_the_menu_is_looked_up_on_the_site(self):
+        self.info['9'] = {'display_name': 'Flora', 'free_qty': 1}
+        content = ('<html><body><h1 itemprop="name">Flora</h1><input class="product_category_id" value="102">'
+                   '<input class="product_template_id" value="9"><p class="o_wl_pdp_sku" data-wl-skus=\'{"9": "FL1"}\'></p>'
+                   '<a href="/shop/category/outdoor-69">Outdoor</a><a href="/shop/category/outdoor-69">View all</a>'
+                   '</body></html>')
+        lookup = 'scraper.custom_modules.whitelinemod_product.WhitelineModProductExtractor.lookup_category'
+        with mock.patch(lookup, return_value=('outdoor-side-tables', 'Side Tables')) as found:
+            product = self.extract(content)
+        found.assert_called_once_with('102')
+        self.assertEqual((product.category1, product.category2, product.category3), ('Outdoor', 'Side Tables', ''))
 
     def test_product_without_skus_is_refused(self):
         content = '<html><body><h1 itemprop="name">Ghost</h1><p class="o_wl_pdp_sku" data-wl-skus=\'{"7": ""}\'></p></body></html>'

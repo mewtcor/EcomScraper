@@ -11,6 +11,7 @@ url_patterns = [
     (r'/', IndexPageHandler),
     (r'/api/v1/runs/?(\w*)/?', ScrapeRunsApiHandler),
     (r'/api/v1/logs/?(\w*)/?', LogsApiHandler),
+    (r'/api/v1/terminal-logs/', TerminalLogsApiHandler),
     (r'/api/v1/links/?(\w*)/?', LinksApiHandler),
     (r'/api/v1/suppliers/', SuppliersApiHandler),
     (r'/api/v1/websites/', WebsitesApiHandler),
@@ -20,6 +21,7 @@ url_patterns = [
     (r'/api/v1/settings/?(\w*)/?', SettingsApiHandler),
     (r'/api/v1/status/?(\w*)/?', StatusApiHandler),
     (r'/api/v1/process/', ProcessApiHandler),
+    (r'/api/v1/selector-picker/', SelectorPickerApiHandler),
     (r'/api/v1/csv/?(\d*)/?', GetScrapingResultsHandler),
 
 ]

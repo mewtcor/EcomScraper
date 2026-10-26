@@ -160,6 +160,7 @@ class Data extends React.Component {
 	},{
 	  title: 'Url',
 	  flex: 1,
+	  minWidth: 180,
 	  index: 'url',
 	  render: function(o){
 		o.value = '<a href="#'+o.value+'">'+o.value+'</a>';
@@ -169,15 +170,26 @@ class Data extends React.Component {
 	},{
 	  title: 'Additional',
 	  flex: 1,
+	  minWidth: 180,
 	  index: 'additional',
 	  render: function(o){
         o.value = JSON.stringify(o.value);		
 		return o;
 	  }
 	},{
-	  title: 'Images',
+	  title: 'Product Additional',
+	  flex: 1,
+	  minWidth: 180,
+	  index: 'product_additional',
+	  render: function(o){
+		o.value = JSON.stringify(o.value);
+		return o;
+	  }
+	},{
+	  title: 'Product Images',
 	  index: 'images',
 	  flex: 1,
+	  minWidth: 180,
 	  cellTip: '<img width="50px;" src="{value}">',
 	  render: function(o){
 		o.value = '<a href="#'+o.value+'">'+o.value+'</a>';

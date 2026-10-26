@@ -32,6 +32,8 @@ class FirstTeamIncProductExtractor(ProductsExtractor):
                                   f'Skipped {self.url}, canonical page is {canonical}', self.website_name)
             return []
         product = super().create_product_object()
+        product.images = self.gallery_images()
+        product.additional = self.documents(self.tree.xpath(PRODUCT_DOCUMENTS))
         crumbs = self.tree.xpath('//nav[contains(@class,"breadcrumbs")]//li/a[@href!="/"]')
         if len(crumbs) < 2:
             raise ValueError(f'Missing breadcrumb categories: {self.url}')
@@ -82,15 +84,16 @@ class FirstTeamIncProductExtractor(ProductsExtractor):
             raise ValueError(f'Missing product title: {self.url}')
         stock = self.selector('string(//main//div[@role="alert"][contains(@class,"alert-success") '
                               'or contains(@class,"alert-warning")][1])', 'noNewLines strip')
-        shared = {'stock': stock,
-                  **self.documents(self.tree.xpath(PRODUCT_DOCUMENTS)), **self.videos()}
+        shared = {'features': self.selector('//div[@id="features"]//ul', 'cleanTags noNewLines strip'),
+                  'stock': stock,
+                  **self.videos()}
         cards = self.tree.xpath(PACKAGE_CARDS)
 
         variants = []
         if TITLE_CODE.match(title) or not cards:
             # The product itself is sold unless it is only a family of packages that have no code of their own.
             variants.append(Variant('S', self.code_or_temp(title), json.dumps(shared), self.url,
-                                    self.gallery_images(), ''))
+                                    [], ''))
         for card in cards:
             name = ' '.join(card.xpath('.//h4[contains(@class,"option-title")]')[0].text_content().split())
             additional = dict(shared, variant_name=name)
@@ -101,8 +104,10 @@ class FirstTeamIncProductExtractor(ProductsExtractor):
             additional.update(self.documents(card.xpath('.//div[contains(@class,"actions-column")]'
                                                         '//a[contains(@href,"/assets/")]')))
             images = [self.asset_url(src) for src in card.xpath('.//img/@src')[:1] if '/assets/' in src]
+            if images:
+                additional['variant_image1'] = images[0]
             variants.append(Variant('S', self.code_or_temp(name), json.dumps(additional), self.url,
-                                    images or self.gallery_images(), name))
+                                    [], name))
 
         # The same code twice on one page can't be told apart; flag it and save neither.
         counts = collections.Counter(variant.product_code for variant in variants)

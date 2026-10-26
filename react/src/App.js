@@ -19,10 +19,13 @@ class App extends Component {
 
   render() {
     return (
-      <div className="container">
+      <div className="shell">
         <Header></Header>
-		<Body></Body>
-		<Footer></Footer>
+        <main className="main">
+          <div className="topline">WORKSPACE / <strong id="crumb">RUNS</strong></div>
+          <Body></Body>
+          <Footer></Footer>
+        </main>
       </div>
     );
   }

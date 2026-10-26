@@ -1,4 +1,5 @@
 import logging
+from collections import deque
 
 from psycopg2.extras import wait_select
 
@@ -15,6 +16,25 @@ DEBUG = 10
 
 FORMAT = '[%(levelname)s %(asctime)s %(module)s] %(message)s'
 logging.basicConfig(format=FORMAT, datefmt='%d.%m.%Y %H:%M:%S')
+
+
+class RecentLogHandler(logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.lines = deque(maxlen=500)
+        self.setFormatter(logging.Formatter(FORMAT, datefmt='%d.%m.%Y %H:%M:%S'))
+
+    def emit(self, record):
+        self.lines.append(self.format(record))
+
+
+recent_logs = RecentLogHandler()
+logging.getLogger().addHandler(recent_logs)
+
+
+def get_recent_logs():
+    with recent_logs.lock:
+        return list(recent_logs.lines)[-200:]
 
 
 # Pass log message through Python's print() function. Such logs are collected by Heroku's Logplex.

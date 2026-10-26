@@ -25,8 +25,8 @@ with psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor) as conn, conn
     for table in ('t_products', 't_product_variants'):
         cur.execute(f'SELECT count(*) AS count FROM scraper.{table} WHERE website_id=%s', [website_id])
         counts[table] = cur.fetchone()['count']
-    cur.execute('SELECT count(*) AS count FROM scraper.t_variant_images i JOIN scraper.t_product_variants v ON v.variant_id=i.variant_id WHERE v.website_id=%s', [website_id])
-    counts['t_variant_images'] = cur.fetchone()['count']
+    cur.execute("SELECT count(*) AS count FROM scraper.t_products WHERE website_id=%s AND jsonb_array_length(images)>0", [website_id])
+    counts['products_with_images'] = cur.fetchone()['count']
     assert all(n == 20 for n in counts.values()), counts
     cur.execute('SELECT p.name,v.product_code,v.additional FROM scraper.t_products p '
                 'JOIN scraper.t_product_variants v USING(product_id) WHERE p.website_id=%s ORDER BY p.name', [website_id])

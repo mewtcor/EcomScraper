@@ -60,6 +60,10 @@ def start_extract(url, page_html, json_cfg, website_name, custom_module=None, ht
         from scraper.custom_modules.whitelinemod_product import WhitelineModProductExtractor
         product_extrcator = WhitelineModProductExtractor(http_tools)
 
+    if custom_module == 'CueAndCaseProductExtractor':
+        from scraper.custom_modules.cueandcase_product import CueAndCaseProductExtractor
+        product_extrcator = CueAndCaseProductExtractor()
+
     if custom_module == 'FirstTeamIncProductExtractor':
         from scraper.custom_modules.firstteaminc_product import FirstTeamIncProductExtractor
         product_extrcator = FirstTeamIncProductExtractor()

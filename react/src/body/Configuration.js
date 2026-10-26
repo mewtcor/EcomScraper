@@ -4,6 +4,7 @@ import $ from 'jquery';
 
 import {Fancy, Grid, Form} from 'fancygrid-react';
 import {readWorkspace, saveWorkspace, restoreSelection} from '../workspace';
+import {PICKER_FIELDS, pickerDocument, xpathForElement, insertPickerXpath} from './selectorPicker';
 
 const CONFIG_TEMPLATE_LINKS = JSON.stringify({
   products: {xpaths: [''], regexps: ['']},
@@ -33,7 +34,9 @@ class Configuration extends React.Component {
     super(props);
 	const savedPreviewTab = readWorkspace('previewTab', 'products');
 	this.state = {previewTab: ['products', 'variants', 'links'].includes(savedPreviewTab) ? savedPreviewTab : 'products', previewCounts: {products: 0, variants: 0, links: 0},
-	  previewStatus: 'Process a URL to preview the results.', previewError: ''};
+	  previewStatus: 'Process a URL to preview the results.', previewError: '', pickerField: 'name', pickerStatus: '', pickerSnapshot: null,
+	  pickerXpath: '', pickerResult: null, pickerBusy: false};
+	this.pickerRequestId = 0;
 	
 	//this.loadDataInCombos();
 	
@@ -161,6 +164,44 @@ class Configuration extends React.Component {
             <summary>Website preview <span>Expand to view the page being processed</span></summary>
             <iframe id="iframe" title="Website preview" src="" height="500px" />
           </details>
+		  <details className="selector-picker">
+            <summary>Pick an XPath <span>Click a value on a page and review the matches</span></summary>
+            <div className="selector-picker-controls">
+              <label>Field <select value={this.state.pickerField} onChange={event => {
+                if (this.state.pickerSnapshot) this.pickerRequestId += 1;
+                this.setState({pickerField: event.target.value, pickerXpath: '', pickerResult: null,
+                  pickerBusy: this.state.pickerSnapshot ? false : this.state.pickerBusy,
+                  pickerStatus: 'Click the value you want on the page.'});
+              }}>
+                {PICKER_FIELDS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select></label>
+              <button type="button" disabled={!this.activeSite || this.state.pickerBusy} onClick={() => this.loadPickerPage()}>
+                Load current URL
+              </button>
+            </div>
+            {this.state.pickerSnapshot && <>
+              <p>Click a value in this snapshot. Supplier scripts are disabled.</p>
+              <iframe ref={frame => { this.pickerFrame = frame; }} title="Click to select a value"
+                sandbox="allow-same-origin" srcDoc={this.state.pickerSnapshot.previewHtml}
+                onLoad={() => this.bindPickerFrame()} />
+              <label>Candidate XPath <input value={this.state.pickerXpath} onChange={event => {
+                this.pickerRequestId += 1;
+                this.setState({pickerXpath: event.target.value, pickerResult: null, pickerBusy: false,
+                  pickerStatus: 'Check matches to review this XPath.'});
+              }} /></label>
+              <button type="button" disabled={!this.state.pickerXpath || this.state.pickerBusy} onClick={() => this.validatePickerXpath()}>
+                Check matches
+              </button>
+              {this.state.pickerResult && <div className="selector-picker-matches">
+                <strong>{this.state.pickerResult.count} match{this.state.pickerResult.count === 1 ? '' : 'es'}</strong>
+                <ol>{this.state.pickerResult.samples.map((sample, index) => <li key={index}>{sample}</li>)}</ol>
+                <button type="button" disabled={!this.state.pickerResult.count} onClick={() => this.usePickerXpath()}>
+                  Use XPath in config
+                </button>
+              </div>}
+            </>}
+            <p role="status" aria-live="polite">{this.state.pickerStatus}</p>
+          </details>
 		  
 		  <section className="preview-results" aria-label="Preview results">
             <p className={'preview-status' + (this.state.previewError ? ' preview-status-error' : '')}
@@ -278,6 +319,81 @@ class Configuration extends React.Component {
 
   componentWillUnmount() {
     $(document).off('.scrapePreview');
+  }
+
+  loadPickerPage() {
+    const url = Fancy.getWidget('configuration-current-url-field').get();
+    const site = this.activeSite;
+    const requestId = ++this.pickerRequestId;
+    const isCurrent = () => requestId === this.pickerRequestId && site === this.activeSite &&
+      url === Fancy.getWidget('configuration-current-url-field').get();
+    this.setState({pickerBusy: true, pickerStatus: 'Loading page snapshot…', pickerSnapshot: null,
+      pickerXpath: '', pickerResult: null});
+    $.ajax({url: '/api/v1/selector-picker/', type: 'POST', dataType: 'json',
+      data: JSON.stringify({action: 'fetch', url, dynamic_content: Fancy.getWidget('run-button-dynamic').get()}),
+      success: response => {
+        if (!isCurrent()) return;
+        const snapshot = response.data;
+        this.setState({pickerSnapshot: {...snapshot, previewHtml: pickerDocument(snapshot.html, snapshot.url)},
+          pickerStatus: 'Click the value you want on the page.'});
+      },
+      error: response => {
+        if (isCurrent())
+          this.setState({pickerStatus: (response.responseJSON || {}).error || 'Could not load the page.'});
+      },
+      complete: () => {
+        if (requestId === this.pickerRequestId && site === this.activeSite)
+          this.setState(isCurrent() ? {pickerBusy: false} :
+            {pickerBusy: false, pickerStatus: 'URL changed. Load current URL again.'});
+      }});
+  }
+
+  bindPickerFrame() {
+    const document = this.pickerFrame && this.pickerFrame.contentDocument;
+    if (!document) return;
+    document.addEventListener('click', event => {
+      event.preventDefault();
+      const xpath = xpathForElement(event.target, this.state.pickerField);
+      if (!xpath) {
+        this.setState({pickerStatus: 'Click a product link for this field.'});
+        return;
+      }
+      this.setState({pickerXpath: xpath, pickerResult: null, pickerStatus: 'Checking matches…'}, () => this.validatePickerXpath());
+    }, true);
+  }
+
+  validatePickerXpath() {
+    const snapshot = this.state.pickerSnapshot;
+    if (!snapshot) return;
+    const xpath = this.state.pickerXpath;
+    const field = this.state.pickerField;
+    const requestId = ++this.pickerRequestId;
+    this.setState({pickerBusy: true, pickerResult: null, pickerStatus: 'Checking matches…'});
+    $.ajax({url: '/api/v1/selector-picker/', type: 'POST', dataType: 'json',
+      data: JSON.stringify({action: 'validate', html: snapshot.html, xpath}),
+      success: response => {
+        if (requestId === this.pickerRequestId && snapshot === this.state.pickerSnapshot &&
+            xpath === this.state.pickerXpath && field === this.state.pickerField)
+          this.setState({pickerResult: response.data, pickerStatus: 'Review the samples before using this XPath.'});
+      },
+      error: response => {
+        if (requestId === this.pickerRequestId)
+          this.setState({pickerStatus: (response.responseJSON || {}).error || 'Could not check the XPath.'});
+      },
+      complete: () => {
+        if (requestId === this.pickerRequestId) this.setState({pickerBusy: false});
+      }});
+  }
+
+  usePickerXpath() {
+    const field = this.state.pickerField;
+    const widget = Fancy.getWidget(field === 'product_link' ? 'configuration-links-textarea' : 'configuration-products-textarea');
+    try {
+      widget.set(insertPickerXpath(widget.get(), field, this.state.pickerXpath));
+      this.setState({pickerStatus: 'XPath placed in the config. Use Save to keep it.'});
+    } catch (error) {
+      this.setState({pickerStatus: 'Config JSON is invalid or this field is missing. Fix it before using the XPath.'});
+    }
   }
 
   selectPreviewTab(tab, focus = false) {
@@ -474,6 +590,20 @@ class Configuration extends React.Component {
 	  title: 'Url',
 	  index: 'url',
 	  flex: 1
+	},{
+	  title: 'Additional',
+	  index: 'additional',
+	  cellTip: o => this.getPreviewHtml(o.value, 'Product additional data', true),
+	  render: o => this.renderPreviewCell(o, 'Product additional data', true),
+	  flex: 1
+	},{
+	  title: 'Images',
+	  width: 150,
+	  cellTip: function(o){
+		if (!o.value) return false;
+		return o.value.map(src => '<img width="50px" src="' + src + '"><br>').join('');
+	  },
+	  index: 'images'
 	}];
   }
   
@@ -490,20 +620,6 @@ class Configuration extends React.Component {
 	  cellTip: o => this.getPreviewHtml(o.value, 'Additional data', true),
 	  render: o => this.renderPreviewCell(o, 'Additional data', true),
 	  flex: 1
-	},{
-	  title: 'Images',
-	  width: 150,
-	  cellTip: function(o){
-		if(o.value === null){
-		  return false;
-		}
-		var result = "";
-        for (var i=0; i<o.value.length; i++) {
-            result = result + '<img width=50px; src="' + o.value[i] + '"></br>';
-        }
-		return result;
-	  },
-	  index: 'images'
 	}];
   }
   
@@ -653,6 +769,8 @@ class Configuration extends React.Component {
 	form.showBar('buttons');
 	
 	me.activeSite = value;
+	this.pickerRequestId += 1;
+	this.setState({pickerSnapshot: null, pickerXpath: '', pickerResult: null, pickerBusy: false, pickerStatus: ''});
 	saveWorkspace('configurationSelection', {supplier: me.activeSupplier, site: value});
 	
 	if(me.statusInt){
@@ -714,6 +832,8 @@ class Configuration extends React.Component {
   
   onSiteClear() {
 	delete this.activeSite;
+	this.pickerRequestId += 1;
+	this.setState({pickerSnapshot: null, pickerXpath: '', pickerResult: null, pickerBusy: false, pickerStatus: ''});
 	saveWorkspace('configurationSelection', {supplier: this.activeSupplier});
 	var me = this,
 	  buttonRun = Fancy.getWidget('configuration-run-button'),

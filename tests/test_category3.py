@@ -20,15 +20,19 @@ class Category3DatabaseTests(unittest.TestCase):
                 website_id = cur.fetchone()[0]
                 cur.execute('INSERT INTO t_scrape_run (website_id) VALUES (%s) RETURNING run_id', [website_id])
                 run_id = cur.fetchone()[0]
-                cur.execute('''INSERT INTO t_products_work (name, url, run_id, category3)
-                               VALUES ('Test product', 'https://example.com/item', %s, 'Drills')
-                               RETURNING product_work_id''', [run_id])
+                cur.execute('''INSERT INTO t_products_work (name, url, run_id, category3, images, additional)
+                               VALUES ('Test product', 'https://example.com/item', %s, 'Drills', %s, %s)
+                               RETURNING product_work_id''', [run_id, '["https://example.com/product.jpg"]',
+                                                               '{"assembly_instructions": "https://example.com/assembly.pdf"}'])
                 product_work_id = cur.fetchone()[0]
                 cur.execute('''INSERT INTO t_product_variants_work (product_work_id, run_id, product_code)
                                VALUES (%s, %s, 'SKU-1')''', [product_work_id, run_id])
                 cur.execute(Path('scraper/merge.sql').read_text(), [run_id])
-                cur.execute('SELECT category3 FROM t_products WHERE website_id=%s', [website_id])
-                self.assertEqual(cur.fetchone()[0], 'Drills')
+                cur.execute('SELECT category3, images, additional FROM t_products WHERE website_id=%s', [website_id])
+                category3, images, additional = cur.fetchone()
+                self.assertEqual(category3, 'Drills')
+                self.assertEqual(images, ['https://example.com/product.jpg'])
+                self.assertEqual(additional['assembly_instructions'], 'https://example.com/assembly.pdf')
         finally:
             conn.rollback()
             conn.close()

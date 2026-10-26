@@ -12,6 +12,8 @@ import tempfile
 from rest_api.methods import *
 from scraper.links_extractor import get_links_from_page
 from scraper.products_extractor import start_extract
+from scraper.logger import get_recent_logs
+from scraper.selector_picker import MAX_PAGE_BYTES, preview_xpath, validate_page_url
 
 
 class BaseHandler(tornado.web.RequestHandler):
@@ -93,6 +95,12 @@ class LogsApiHandler(RestApiHandler):
         response, status = yield from api_get_logs(self.db, run_id, fromts)
         self.set_status(status)
         self.finish(response)
+
+
+class TerminalLogsApiHandler(RestApiHandler):
+    @tornado.web.authenticated
+    def get(self):
+        self.finish(json_encode({'data': get_recent_logs()}))
 
 
 class LinksApiHandler(RestApiHandler):
@@ -280,6 +288,48 @@ class VariantsApiHandler(RestApiHandler):
         self.finish(response)
 
 
+class SelectorPickerApiHandler(RestApiHandler):
+    @gen.coroutine
+    @tornado.web.authenticated
+    def post(self):
+        try:
+            data = json_decode(self.request.body)
+            if data.get('action') == 'fetch':
+                url = data['url']
+                dynamic = data.get('dynamic_content', False)
+                if not isinstance(dynamic, bool):
+                    raise ValueError('Dynamic must be true or false')
+
+                def fetch_page():
+                    validate_page_url(url)
+                    http_tools = HttpTools()
+                    try:
+                        page_html, _, _ = http_tools.get_page_html(
+                            url, use_selenium=dynamic, max_get_url_attempts=1, max_page_bytes=MAX_PAGE_BYTES)
+                        return page_html
+                    finally:
+                        http_tools.close()
+
+                page_html = yield tornado.ioloop.IOLoop.current().run_in_executor(None, fetch_page)
+                result = {'url': url, 'html': page_html, 'dynamic_content': dynamic}
+            elif data.get('action') == 'validate':
+                page_html = data['html']
+                if not isinstance(page_html, str) or len(page_html.encode('utf-8')) > MAX_PAGE_BYTES:
+                    raise ValueError('Page is too large for the selector picker')
+                result = preview_xpath(page_html, data['xpath'])
+            else:
+                raise ValueError('Unknown selector picker action')
+        except (KeyError, TypeError, ValueError) as error:
+            self.set_status(400)
+            self.finish({'error': str(error)})
+            return
+        except Exception:
+            self.set_status(502)
+            self.finish({'error': 'Could not load the page. Check its URL and try again.'})
+            return
+        self.finish({'data': result})
+
+
 class ProcessApiHandler(RestApiHandler):
     @gen.coroutine
     @tornado.web.authenticated
@@ -321,16 +371,21 @@ class ProcessApiHandler(RestApiHandler):
         for v in product.variants:
             variants.append({
                 "product_code": v.product_code,
-                "additional": v.additional,
-                "images": v.images
+                "additional": v.additional
             })
+
+        images = getattr(product, 'images', None)
+        if images is None:
+            images = list(dict.fromkeys(image for variant in product.variants for image in variant.images))
 
         products = [{"name": product.name,
                "description": product.description,
                "url": product.url,
                "category_1": product.category1,
                "category_2": product.category2,
-               "category_3": getattr(product, 'category3', None)
+               "category_3": getattr(product, 'category3', None),
+               "images": images,
+               "additional": getattr(product, 'additional', None) or {}
                }]
 
 
@@ -354,25 +409,13 @@ class GetScrapingResultsHandler(BaseHandler):
             SELECT tp.name as productName, tp.description as productDescription, tp.category1 as productCategory1,
               tp.category2 as productCategory2, tp.category3 as productCategory3,
               tp.supplier_name as moreInfoLinkDescription,
-              tp.url as moreInfoLink, tpv.product_code AS supplierCode, tpv.additional as customAttributes,
-              (SELECT filename
-               FROM scraper.t_variant_images tvi
-               WHERE tvi.variant_id=tpv.variant_id LIMIT 1) AS imagefileurl1,
-              (SELECT filename
-               FROM scraper.t_variant_images tvi
-               WHERE tvi.variant_id=tpv.variant_id LIMIT 1 offset 1) AS imagefileurl2,
-
-               (SELECT filename
-               FROM scraper.t_variant_images tvi
-               WHERE tvi.variant_id=tpv.variant_id LIMIT 1 offset 2) AS imagefileurl3,
-
-               (SELECT filename
-               FROM scraper.t_variant_images tvi
-               WHERE tvi.variant_id=tpv.variant_id LIMIT 1 offset 3) AS imagefileurl4,
-
-               (SELECT filename
-               FROM scraper.t_variant_images tvi
-               WHERE tvi.variant_id=tpv.variant_id LIMIT 1 offset 4) AS imagefileurl5
+              tp.url as moreInfoLink, tpv.product_code AS supplierCode,
+              (tp.additional || coalesce(tpv.additional, '{{}}'::jsonb)) as customAttributes,
+              tp.images->>0 AS imagefileurl1,
+              tp.images->>1 AS imagefileurl2,
+              tp.images->>2 AS imagefileurl3,
+              tp.images->>3 AS imagefileurl4,
+              tp.images->>4 AS imagefileurl5
             FROM scraper.t_product_variants tpv
             INNER JOIN scraper.t_products tp ON tp.product_id=tpv.product_id
             WHERE {self.export_where}

@@ -1,7 +1,9 @@
 import os
+import json
 import runpy
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch, MagicMock
 
 
@@ -64,6 +66,26 @@ class HttpRuntimeTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 dispatcher.run_dispatcher(None, 1)
             finished.assert_not_called()
+
+    def test_dispatcher_stores_existing_variant_images_on_product(self):
+        from scraper import dispatcher
+        variant = SimpleNamespace(option_type='S', product_code='SKU-1', additional='{}',
+                                  name='', images=['https://example.com/one.jpg', 'https://example.com/two.jpg'])
+        another = SimpleNamespace(option_type='S', product_code='SKU-2', additional='{}',
+                                  name='', images=['https://example.com/one.jpg'])
+        product = SimpleNamespace(name='Example', description='', category1='A', category2='',
+                                  category3='', supplier_name='Supplier', url='https://example.com/item',
+                                  variants=[variant, another], additional={'manual': 'https://example.com/manual.pdf'})
+        cursor = MagicMock()
+        cursor.fetchone.side_effect = [{'product_work_id': 1}, {'product_variant_work_id': 2},
+                                       {'product_variant_work_id': 3}]
+        with patch.object(dispatcher, 'cur', cursor, create=True):
+            dispatcher.add_product_database(product, 1, 1, 'Supplier')
+        args = cursor.execute.call_args_list[0].args[1]
+        self.assertEqual(json.loads(args[7]), variant.images)
+        self.assertEqual(json.loads(args[8]), product.additional)
+        self.assertFalse(any('t_variant_images_work' in call.args[0]
+                             for call in cursor.execute.call_args_list))
 
 
 if __name__ == '__main__':

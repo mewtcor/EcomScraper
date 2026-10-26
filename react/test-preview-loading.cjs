@@ -11,6 +11,7 @@ const jquery = element => ({
   attr(key, value) { if (value === undefined) return element[key]; element[key] = value; return this; },
   find() { return this; },
   addClass() { return this; },
+  text() { return 'Runs'; },
   removeClass() { return this; },
   width() { return 1200; },
 });

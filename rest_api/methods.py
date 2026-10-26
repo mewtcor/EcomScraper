@@ -81,6 +81,11 @@ def api_scrape_runs(db, run_id=None, active=None, summary=False):
                                          WHERE run_id=%s AND failures>0 AND last_error IS NOT NULL
                                          ORDER BY last_update DESC NULLS LAST LIMIT 3''', [run_id])
             result['errors'] = cursor.fetchall()
+            cursor = yield db.execute('''SELECT datetime, url, answer_code, result
+                                         FROM t_run_log
+                                         WHERE run_id=%s
+                                         ORDER BY datetime DESC, record_id DESC LIMIT 6''', [run_id])
+            result['activity'] = cursor.fetchall()
             return result
 
         cursor = yield db.execute(f"""
@@ -292,10 +297,8 @@ def api_data(db, website_id):
 
     cursor = yield db.execute('''
                                SELECT tpv.variant_id, tpv.product_code, tpv.additional, tp.name, tp.url,
-                               tp.description, tp.category1, tp.category2, tp.category3, (select array(
-                                   SELECT filename
-                                   FROM scraper.t_variant_images tvi
-                                   WHERE tvi.variant_id=tpv.variant_id)) AS images
+                               tp.description, tp.category1, tp.category2, tp.category3,
+                               tp.images, tp.additional AS product_additional
                                FROM scraper.t_product_variants tpv
                                INNER JOIN scraper.t_products tp ON tp.product_id=tpv.product_id
                                WHERE tpv.website_id=%s
@@ -306,10 +309,8 @@ def api_data(db, website_id):
 def api_variant(db, variant_id):
     cursor = yield db.execute('''
                                    SELECT tpv.variant_id, tpv.product_code, tpv.additional, tp.name, tp.url,
-                                   tp.description, tp.category1, tp.category2, tp.category3, (select array(
-                                       SELECT filename
-                                       FROM scraper.t_variant_images tvi
-                                       WHERE tvi.variant_id=tpv.variant_id)) AS images
+                                   tp.description, tp.category1, tp.category2, tp.category3,
+                                   tp.images, tp.additional AS product_additional
                                    FROM scraper.t_product_variants tpv
                                    INNER JOIN scraper.t_products tp ON tp.product_id=tpv.product_id
                                    WHERE tpv.variant_id=%s

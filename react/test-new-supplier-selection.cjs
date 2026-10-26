@@ -22,6 +22,7 @@ vm.runInNewContext(esbuild.transformSync(fs.readFileSync(`${__dirname}/src/works
   {format: 'cjs'}).code, context);
 const workspace = context.module.exports;
 const widget = id => widgets[id] ||= {
+  get() { return this.value; },
   set(value) {
     this.value = value;
     if (id === 'configuration-combo-suppliers') configuration.onSupplierChange(this, value);
@@ -51,8 +52,12 @@ vm.runInNewContext(esbuild.transformSync(fs.readFileSync(`${__dirname}/src/body/
   {loader: 'jsx', format: 'cjs'}).code, context);
 configuration = Object.create(context.module.exports.default.prototype);
 configuration.sitesMap = {};
+configuration.pickerRequestId = 0;
+configuration.state = {pickerSnapshot: {html: 'old'}, pickerXpath: '//old', pickerResult: {count: 1}, pickerStatus: 'old'};
+configuration.setState = updates => Object.assign(configuration.state, updates);
 context.localStorage.setItem = () => { throw Error('Storage unavailable'); };
 configuration.onClickNewSupplier();
+assert.equal(configuration.state.pickerSnapshot, null, 'Changing supplier clears the picker page');
 configuration.formNewSupplier.values = {supplier: 'New Supplier'};
 configuration.formNewSupplier.save.call(configuration.formNewSupplier);
 assert.equal(requests.at(-1).url, '/api/v1/suppliers/');
@@ -77,4 +82,19 @@ assert.deepEqual(JSON.parse(widget('configuration-links-textarea').value).produc
 assert.ok(JSON.parse(widget('configuration-products-textarea').value).product_selectors.name);
 assert.ok(JSON.parse(widget('configuration-products-textarea').value).product_selectors.category2);
 assert.ok(JSON.parse(widget('configuration-products-textarea').value).product_selectors.category3);
+widget('configuration-current-url-field').set('https://example.com');
+configuration.loadPickerPage();
+const staleFetch = requests.at(-1);
+configuration.onSiteClear();
+staleFetch.success({data: {html: '<h1>Old site</h1>', url: 'https://example.com'}});
+staleFetch.complete();
+assert.equal(configuration.state.pickerSnapshot, null, 'A finished fetch cannot restore a cleared site');
+configuration.state.pickerSnapshot = {html: '<h1>Old value</h1>'};
+configuration.state.pickerXpath = '//h1';
+configuration.state.pickerField = 'name';
+configuration.validatePickerXpath();
+const staleCheck = requests.at(-1);
+configuration.state.pickerXpath = '//p';
+staleCheck.success({data: {count: 1, samples: ['Old value']}});
+assert.equal(configuration.state.pickerResult, null, 'An edited XPath cannot receive an old result');
 console.log('New supplier and website selection, settings, and templates passed.');

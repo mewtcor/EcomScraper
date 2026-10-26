@@ -40,6 +40,10 @@ CREATE TABLE IF NOT EXISTS t_products_work (
 );
 ALTER TABLE t_products ADD COLUMN IF NOT EXISTS category3 text;
 ALTER TABLE t_products_work ADD COLUMN IF NOT EXISTS category3 text;
+ALTER TABLE t_products ADD COLUMN IF NOT EXISTS images jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE t_products_work ADD COLUMN IF NOT EXISTS images jsonb NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE t_products ADD COLUMN IF NOT EXISTS additional jsonb NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE t_products_work ADD COLUMN IF NOT EXISTS additional jsonb NOT NULL DEFAULT '{}'::jsonb;
 CREATE TABLE IF NOT EXISTS t_product_variants (
  variant_id bigserial PRIMARY KEY, website_id bigint NOT NULL REFERENCES t_website,
  product_id bigint NOT NULL REFERENCES t_products, product_code text NOT NULL,
@@ -63,6 +67,27 @@ CREATE TABLE IF NOT EXISTS t_variant_images_work (
  filename text NOT NULL, run_id bigint NOT NULL REFERENCES t_scrape_run,
  permanent_variant_id bigint, UNIQUE(product_variant_work_id, filename)
 );
+UPDATE t_products p SET images = collected.images
+FROM (
+ SELECT product_id, jsonb_agg(filename ORDER BY image_id) AS images
+ FROM (
+  SELECT DISTINCT ON (v.product_id, i.filename) v.product_id, i.filename, i.image_id
+  FROM t_product_variants v JOIN t_variant_images i ON i.variant_id = v.variant_id
+  ORDER BY v.product_id, i.filename, i.image_id
+ ) existing_images GROUP BY product_id
+) collected
+WHERE p.product_id = collected.product_id AND p.images = '[]'::jsonb;
+UPDATE t_products_work p SET images = collected.images
+FROM (
+ SELECT product_work_id, jsonb_agg(filename ORDER BY image_work_id) AS images
+ FROM (
+  SELECT DISTINCT ON (v.product_work_id, i.filename) v.product_work_id, i.filename, i.image_work_id
+  FROM t_product_variants_work v JOIN t_variant_images_work i
+   ON i.product_variant_work_id = v.product_variant_work_id
+  ORDER BY v.product_work_id, i.filename, i.image_work_id
+ ) existing_images GROUP BY product_work_id
+) collected
+WHERE p.product_work_id = collected.product_work_id AND p.images = '[]'::jsonb;
 CREATE TABLE IF NOT EXISTS t_run_log (
  log_id bigserial PRIMARY KEY, run_id bigint REFERENCES t_scrape_run,
  created timestamptz DEFAULT now(), url text, server_answer text, answer_code integer, result text

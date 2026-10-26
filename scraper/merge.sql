@@ -38,8 +38,8 @@ BEGIN
 */
  --add new products
  WITH cte AS (
-     INSERT INTO t_products ("name", description, category1, category2, category3, supplier_name, website_id, url)
-     SELECT      "name", description, category1, category2, category3, supplier_name, _website_id, url
+     INSERT INTO t_products ("name", description, category1, category2, category3, supplier_name, website_id, url, images, additional)
+     SELECT      "name", description, category1, category2, category3, supplier_name, _website_id, url, images, additional
      FROM        t_products_work
      WHERE       run_id = _run_id
      AND         permanent_product_id IS null

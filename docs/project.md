@@ -108,6 +108,19 @@ and configuration rows using parameterized SQL and JSON adaptation, following th
 pattern in `setup_local.py` without replacing the demo. Check selectors against
 actual target HTML before starting a run.
 
+### UI layout
+
+The UI is a dark navy and teal theme with a left sidebar (Configuration, Runs,
+Data) and a breadcrumb that follows the active tab. The Runs tab shows, for the
+selected run: a status pill, a "Selected run" strip, a progress card (ring,
+products, queued, elapsed), a Live activity panel (latest 6 log entries from
+`GET /api/v1/runs/<id>?summary=1`), Links and Logs grids, a Diagnostics panel
+(raw terminal logs and page errors) and the **All runs** grid, which picks the
+run. The first run in the grid is selected automatically when it loads. FancyGrid's
+light default surfaces are overridden in `react/src/theme/Scrapper.css`; the layout
+styles are in `react/src/App.css`. After editing either, run
+`npm.cmd --prefix react run build` and restart the Python server.
+
 ### Dynamic products and option clicks
 
 For Whiteline Modern Living, use `configs/whitelinemod.json`: set the initial URL
@@ -163,15 +176,21 @@ Application tables live in schema `scraper`.
    no active run, retrieves configuration and robots information, creates
    `t_scrape_run`, and queues the initial catalogue URL in `t_links_work`.
 2. Each cycle processes one queued URL per eligible active run. Catalogue pages
-   enqueue links; product pages populate `t_products_work`,
-   `t_product_variants_work`, and `t_variant_images_work`. `t_links_work` tracks
+   enqueue links; product pages populate `t_products_work` and
+   `t_product_variants_work`. Product images and product additional data are stored
+   on the product row; variant-specific data stays in variant `additional` JSON.
+   `t_links_work` tracks
    retrieval, failure count, and last error; `t_run_log` records page responses
    and extraction results. Retry limits and broken-link thresholds come from
    `t_config`; persistent failures can mark the website failed.
 3. When no retryable links remain, `merge.sql` replaces the website's snapshot in
-   `t_products`, `t_product_variants`, and `t_variant_images`. Only a successful
+   `t_products` and `t_product_variants`. Only a successful
    merge permits the dispatcher to mark the run finished and update `next_scrape`.
    Default retention leaves staged rows available as run evidence.
+
+`setup_local.py` copies existing variant image references into product image arrays
+without removing the legacy image rows. CSV export reads product images and combines
+product and variant additional data.
 
 A unique partial index permits only one unfinished run per website. Permanent
 results are the current snapshot, rather than complete product history. Do not
@@ -218,7 +237,7 @@ file with its cluster; missing credentials need restoration.
 ## Current limits
 
 The verified demo covers static HTTP fetching and the local UI and collects only
-the first 20 books. Image `filename` fields are resolved URL references; images are
+the first 20 books. Product `images` entries are resolved URL references; images are
 not downloaded. Price text lives in variant `additional` JSON; the separate numeric
 `price` column is not populated by the demo. CSV exports reflect stored fields.
 

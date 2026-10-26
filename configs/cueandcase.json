@@ -1,0 +1,30 @@
+{
+  "supplier_name": "Cue & Case",
+  "website_name": "Cue & Case",
+  "initial_url": "https://www.cueandcase.com/",
+  "dynamic_content": false,
+  "links": {
+    "categories": {
+      "xpaths": [
+        "//details[@id='Details-HeaderMenu-1' or @id='Details-HeaderMenu-2']//a[starts-with(@href, '/collections/')]/@href",
+        "//nav[contains(concat(' ', normalize-space(@class), ' '), ' pagination ')]//a[@href]/@href"
+      ],
+      "regexps": [
+        "^https://www\\.cueandcase\\.com/collections/[^?#]+(?:\\?page=\\d+)?$"
+      ]
+    },
+    "products": {
+      "xpaths": ["//ul[@id='product-grid']//h3/a/@href"],
+      "regexps": ["^https://www\\.cueandcase\\.com/products/[^?#]+$"]
+    }
+  },
+  "products": {
+    "custom_module": "CueAndCaseProductExtractor",
+    "variant_settings": {"xpath": "//body", "product_code": ".//p[contains(@class, 'product__sku')]/text()", "rules": "noNewLines strip"},
+    "product_selectors": {
+      "name": {"xpath": "//main//h1/text()", "rules": "noNewLines strip", "kwargs": {}},
+      "description": {"xpath": "//div[starts-with(@id, 'product-description-')]", "rules": "cleanTags noNewLines strip", "kwargs": {}},
+      "supplier_name": "Cue & Case"
+    }
+  }
+}

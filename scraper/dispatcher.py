@@ -397,9 +397,12 @@ def add_link_database(link, run_id, website_name):
 
 def add_product_database(current_product, website_id, run_id, website_name):
     try:
+        images = getattr(current_product, 'images', None)
+        if images is None:
+            images = list(dict.fromkeys(image for variant in current_product.variants for image in variant.images))
         cur.execute(
-            'INSERT INTO scraper.t_products_work (name, description, category1, category2, category3, supplier_name, url, run_id) '
-            'VALUES (%s, %s, %s, %s, %s, %s, %s, %s) RETURNING product_work_id;',
+            'INSERT INTO scraper.t_products_work (name, description, category1, category2, category3, supplier_name, url, images, additional, run_id) '
+            'VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING product_work_id;',
             [
                 current_product.name,
                 current_product.description,
@@ -408,6 +411,8 @@ def add_product_database(current_product, website_id, run_id, website_name):
                 getattr(current_product, 'category3', None),
                 current_product.supplier_name,
                 current_product.url,
+                json.dumps(images),
+                json.dumps(getattr(current_product, 'additional', None) or {}),
                 run_id
             ])
         product_work_id = cur.fetchone()['product_work_id']
@@ -450,27 +455,6 @@ def add_product_database(current_product, website_id, run_id, website_name):
         logger.log_to_console(logger.DEBUG, 'DISPATCHER', run_id,
                               f'Added Product Variant To Database: {str(product_variant_work_id)}', website_name)
         # logger.log_to_db(acur,current_product.url, 'Added Product Variant To Database')
-
-        if variant.images:
-            for image_src in variant.images:
-                try:
-                    # TODO: change to for when multiple images scraping will be implemented.
-                    cur.execute('INSERT INTO scraper.t_variant_images_work (product_variant_work_id, filename, run_id) '
-                                'VALUES (%s, %s, %s);',
-                                [
-                                    product_variant_work_id,
-                                    image_src,
-                                    run_id
-                                ])
-                except psycopg2.IntegrityError as err:
-                    logger.log_to_console(logger.ERROR, 'DISPATCHER', run_id,
-                                          f'Error adding Product Variant Image To Database, product code: {variant.product_code} Cause:{str(err)}',
-                                          website_name)
-                    continue
-
-                logger.log_to_console(logger.DEBUG, 'DISPATCHER', run_id,
-                                      f'Added Product Variant Images To Database: {variant.images}', website_name)
-            # logger.log_to_db(acur,current_product.url, 'Added Product Variant ImagesTo Database')  # END STAGE TWO #
 
     if variants_count == 0:
         #delete product without product_code

@@ -125,6 +125,8 @@ class UIApiTests(AsyncHTTPTestCase):
         self.assertEqual(summary['run'][0]['products_collected'], 20)
         self.assertIn('errors', summary)
         self.assertLessEqual(len(summary['errors']), 3)
+        self.assertIn('activity', summary)
+        self.assertLessEqual(len(summary['activity']), 6)
         self.assertNotIn('links', summary)
 
     def test_project_name_and_removed_integration_routes(self):
@@ -143,6 +145,10 @@ class UIApiTests(AsyncHTTPTestCase):
         records = list(csv.DictReader(io.StringIO(response.body.decode('utf-8'))))
         self.assertEqual(len(records), 20)
         self.assertIn('\u00a3', response.body.decode('utf-8'))
+        images_by_code = {row['product_code']: row['images'] for row in self.data('/api/v1/data/1')}
+        self.assertTrue(any(images_by_code.values()))
+        for row in records:
+            self.assertEqual(row['imagefileurl1'], (images_by_code[row['suppliercode']] or [''])[0])
 
     def test_csv_export_matches_search_and_category_filters(self):
         products = self.data('/api/v1/data/1')
@@ -205,7 +211,12 @@ class UIApiTests(AsyncHTTPTestCase):
         product.category1 = 'Make'
         product.category2 = 'Saloon'
         product.category3 = 'Classics'
-        product.variants = []
+        product.images = ['https://example.com/car.jpg']
+        product.additional = {'assembly_instructions': 'https://example.com/assembly.pdf'}
+        variant = MagicMock()
+        variant.product_code = 'C001'
+        variant.additional = '{"variant_image1": "https://example.com/option.jpg"}'
+        product.variants = [variant]
         tools = MagicMock()
         tools.get_page_html.return_value = ('<html></html>', '', 200)
         payload = {'current_url': product.url, 'dynamic_content': True,
@@ -218,8 +229,35 @@ class UIApiTests(AsyncHTTPTestCase):
             response = self.fetch('/api/v1/process/', method='POST',
                                   headers=headers, body=json.dumps(payload))
         self.assertEqual(response.code, 200, response.body)
-        self.assertEqual(json.loads(response.body)['data'][0]['products'][0]['category_3'], 'Classics')
+        preview = json.loads(response.body)['data'][0]
+        self.assertEqual(preview['products'][0]['category_3'], 'Classics')
+        self.assertEqual(preview['products'][0]['images'], ['https://example.com/car.jpg'])
+        self.assertEqual(preview['products'][0]['additional']['assembly_instructions'],
+                         'https://example.com/assembly.pdf')
+        self.assertNotIn('images', preview['variants'][0])
         tools.get_page_html.assert_called_once()
         self.assertTrue(tools.get_page_html.call_args.kwargs['use_selenium'])
         self.assertIs(extract.call_args.kwargs['http_tools'], tools)
         tools.close.assert_called_once()
+
+    def test_first_team_preview_puts_gallery_and_documents_on_product(self):
+        from tests.test_firstteaminc_product import CONFIG, card, page
+
+        url = 'https://www.firstteaminc.com/basketball-equipment/backboards/glass/ft236'
+        cards = '<div class="container"><span id="package-options"></span>' + card('FT236-1', 'sub') + '</div>'
+        tools = MagicMock()
+        tools.get_page_html.return_value = (page(url, 'FT236 Competition Glass Backboard', cards), '', 200)
+        payload = {'current_url': url, 'dynamic_content': False,
+                   'config_links': json.dumps(CONFIG['links']), 'config_products': json.dumps(CONFIG['products'])}
+        with patch('handlers.HttpTools', return_value=tools), \
+             patch('handlers.get_links_from_page', return_value=[]):
+            response = self.fetch('/api/v1/process/', method='POST',
+                                  headers=self.session_headers(), body=json.dumps(payload))
+        self.assertEqual(response.code, 200, response.body)
+        preview = json.loads(response.body)['data'][0]
+        self.assertEqual(preview['products'][0]['images'],
+                         ['https://console.firstteaminc.com/assets/aaa?key=product-photo',
+                          'https://console.firstteaminc.com/assets/bbb?key=product-photo'])
+        self.assertIn('general_submittal_bp', preview['products'][0]['additional'])
+        self.assertNotIn('images', preview['variants'][0])
+        self.assertIn('variant_image1', json.loads(preview['variants'][1]['additional']))

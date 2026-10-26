@@ -6,6 +6,14 @@
 
 `react/src/` contains React components and CSS; `react/build/` holds the generated page and assets. SQL schema files are in `database/`, demo configuration in `configs/`, and Python checks are in `tests/`. Consult `readme.md` for setup and `docs/project.md` for architecture.
 
+## Core Code Is Off Limits
+
+Supplier fixes go in the supplier's module in `scraper/custom_modules/` and its tests. Do not modify the core: the shared scraping code in `scraper/` outside `custom_modules/`. If a fix truly needs a core change, stop and tell the owner what and why. The owner decides before any core file is touched.
+
+## Product Codes Are Never Invented
+
+The product code or SKU is the most important field of a scrape. Save only codes the site shows. If a variant has no code, skip it. If codes clash, flag it in the log and let the owner decide; never make up or alter a code to resolve it.
+
 ## Build, Test, and Development Commands
 
 Use Python 3.14 and run these commands from the repository root:

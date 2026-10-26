@@ -7,6 +7,7 @@ from urllib.parse import urljoin
 import lxml.html
 import requests
 
+from scraper import logger
 from scraper.products_extractor import ProductsExtractor
 
 Variant = collections.namedtuple('variants', 'option_type product_code additional url images name')
@@ -36,15 +37,32 @@ class WhitelineModProductExtractor(ProductsExtractor):
             match = re.search(r'/shop/category/(?:(.+)-)?(\d+)$', link.get('href').split('?')[0])
             if match:
                 name = ' '.join(link.text_content().split())
+                if name.lower() == 'view all':  # a second link to the same category, not its name
+                    continue
                 # The one category without a slug (PEBL Outdoor) is the parent of the pebl-outdoor-* slugs.
                 slug = match.group(1) or re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-')
                 categories[match.group(2)] = (slug, name)
+        if own_id and own_id not in categories:
+            # The page menu leaves some categories out, so ask the site for this one.
+            found = self.lookup_category(own_id)
+            if found:
+                categories[own_id] = found
         if own_id not in categories:
             return []
         own_slug = categories[own_id][0]
         ancestors = sorted((slug, name) for slug, name in categories.values()
                            if own_slug.startswith(slug + '-'))
         return [name for _, name in ancestors] + [categories[own_id][1]]
+
+    def lookup_category(self, category_id):
+        """(slug, name) of a category the page menu doesn't list; the site redirects its id to the full slug."""
+        response = requests.get(urljoin(self.url, f'/shop/category/{category_id}'), headers=self.http_tools.headers,
+                                timeout=30)
+        response.raise_for_status()
+        slug = re.search(r'/shop/category/(.+)-\d+$', response.url.split('?')[0])
+        title = lxml.html.fromstring(response.content).findtext('.//title') or ''
+        name = ' '.join(title.split(' | ')[0].split())
+        return (slug.group(1), name) if slug and name else None
 
     def combination_info(self, template_id, variant_id, condition=None):
         """Stock, condition offers and gallery are filled in by the page's own JSON call, so make it too."""
@@ -82,7 +100,6 @@ class WhitelineModProductExtractor(ProductsExtractor):
                                                 index=settings.get('index', 0), **settings.get('kwargs', {}) or {})
 
             info = self.combination_info(template_id, variant_id)
-            offers = info.get('condition_offers') or []
             # Attribute values only appear in the variant's display name: "Balance Sofa Bed (Light Grey, Fabric)".
             values = re.search(r'\(([^()]*)\)$', info.get('display_name') or '')
             attribute_values = values.group(1).split(', ') if values else []
@@ -91,22 +108,39 @@ class WhitelineModProductExtractor(ProductsExtractor):
                 urljoin(self.url, src) for src in
                 (gallery.xpath('//img/@src[contains(.,"/image_1024/")]') if gallery is not None else [])))
             images = images or [urljoin(self.url, f'/web/image/product.product/{variant_id}/image_1024')]
-            name = ' / '.join(attribute_names + (['Condition'] if offers else [])) or sku
+            name = ' / '.join(attribute_names) or sku
 
-            # Each condition (New, Open Box, ...) is its own variant; Open Box's code is the SKU plus the site's
-            # condition code, e.g. AW1280-NOP.
-            conditions = [(sku, 'New', info)] + [
-                (f"{sku}-{offer['condition'].upper()}",
-                 f"{offer['label']}, {offer['free_qty']} available ${offer['price']:,.2f}",
-                 self.combination_info(template_id, variant_id, offer['condition']))
-                for offer in offers] if offers else [(sku, None, info)]
-            for code, condition, condition_info in conditions:
-                free_qty = condition_info.get('free_qty', 0)
-                out_of_stock = free_qty <= 0 and not condition_info.get('allow_out_of_stock_order')
+            # The site gives New and each condition offer (Open Box, ...) the same SKU; never make up another one.
+            offers = [(None, info)] + [
+                (offer['label'], self.combination_info(template_id, variant_id, offer['condition']))
+                for offer in info.get('condition_offers') or []]
+            candidates = []
+            for condition, offer_info in offers:
+                free_qty = offer_info.get('free_qty', 0)
+                out_of_stock = free_qty <= 0 and not offer_info.get('allow_out_of_stock_order')
                 details = dict(additional, variant_id=variant_id, stock_quantity=free_qty,
                                variant_option=', '.join(attribute_values + ([condition] if condition else [])),
-                               stock='Out of Stock' if out_of_stock else condition_info.get('promise_text', ''))
+                               stock='Out of Stock' if out_of_stock else offer_info.get('promise_text', ''))
                 if badge:
                     details['badge'] = badge
-                variants.append(Variant('S', code, json.dumps(details), self.url, images, name))
-        return variants
+                candidates.append((out_of_stock, Variant('S', sku, json.dumps(details), self.url, images, name)))
+
+            if len(candidates) > 1:
+                # One SKU, several offers: the in-stock one carries it. Anything less clear is left for a person.
+                in_stock = [variant for out_of_stock, variant in candidates if not out_of_stock]
+                logger.log_to_console(logger.WARNING, 'PRODUCT_EXTRACTOR', -1,
+                                      f'SKU {sku} is shared by {len(candidates)} offers at {self.url}; '
+                                      + ('kept the in-stock one.' if len(in_stock) == 1 else 'skipped, none or several in stock.'),
+                                      self.website_name)
+                variants.extend(in_stock if len(in_stock) == 1 else [])
+            else:
+                variants.append(candidates[0][1])
+
+        # The same code on different variants (any name) can't be told apart; flag it and save none of them.
+        counts = collections.Counter(variant.product_code for variant in variants)
+        for code in [code for code, count in counts.items() if count > 1]:
+            options = [json.loads(v.additional)['variant_option'] for v in variants if v.product_code == code]
+            logger.log_to_console(logger.WARNING, 'PRODUCT_EXTRACTOR', -1,
+                                  f'Code {code} is on {counts[code]} variants ({options}) at {self.url}; skipped, needs a decision.',
+                                  self.website_name)
+        return [variant for variant in variants if counts[variant.product_code] == 1]

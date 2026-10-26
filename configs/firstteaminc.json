@@ -7,14 +7,14 @@
     "categories": {
       "xpaths": [
         "//header//a/@href",
-        "//a[contains(@class, 'category-card')]/@href"
+        "//a[contains(@class, 'category-card')][not(.//button[normalize-space(.)='View Product'])]/@href"
       ],
       "regexps": [
         "^https://www\\.firstteaminc\\.com/(?:[a-z]+-equipment|sports-seating)/[a-z0-9-]+(?:/[a-z0-9-]+)?$"
       ]
     },
     "products": {
-      "xpaths": ["//a[.//div[contains(@class, 'product-card')]]/@href"],
+      "xpaths": ["//a[.//button[normalize-space(.)='View Product']]/@href"],
       "regexps": ["^https://www\\.firstteaminc\\.com/(?:[a-z]+-equipment|sports-seating)/[a-z0-9-]+/[a-z0-9-]+(?:/[a-z0-9-]+)?$"]
     }
   },
@@ -23,7 +23,7 @@
     "variant_settings": {"xpath": "//body", "product_code": "//main//h1/text()", "rules": "noNewLines strip"},
     "product_selectors": {
       "name": {"xpath": "//main//h1/text()", "rules": "noNewLines strip", "kwargs": {}},
-      "description": {"xpath": "//div[@id='features']//ul", "rules": "cleanTags noNewLines strip", "kwargs": {}},
+      "description": {"xpath": "//div[@id='overview']/*[not(self::span[contains(@class,'badge')] or self::br)]", "rules": "cleanTags noNewLines strip", "kwargs": {"multiline": true}},
       "supplier_name": "First Team Sports"
     }
   }
