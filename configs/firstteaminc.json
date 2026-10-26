@@ -1,0 +1,30 @@
+{
+  "supplier_name": "First Team Sports",
+  "website_name": "First Team Sports",
+  "initial_url": "https://www.firstteaminc.com/",
+  "dynamic_content": false,
+  "links": {
+    "categories": {
+      "xpaths": [
+        "//header//a/@href",
+        "//a[contains(@class, 'category-card')]/@href"
+      ],
+      "regexps": [
+        "^https://www\\.firstteaminc\\.com/(?:[a-z]+-equipment|sports-seating)/[a-z0-9-]+(?:/[a-z0-9-]+)?$"
+      ]
+    },
+    "products": {
+      "xpaths": ["//a[.//div[contains(@class, 'product-card')]]/@href"],
+      "regexps": ["^https://www\\.firstteaminc\\.com/(?:[a-z]+-equipment|sports-seating)/[a-z0-9-]+/[a-z0-9-]+(?:/[a-z0-9-]+)?$"]
+    }
+  },
+  "products": {
+    "custom_module": "FirstTeamIncProductExtractor",
+    "variant_settings": {"xpath": "//body", "product_code": "//main//h1/text()", "rules": "noNewLines strip"},
+    "product_selectors": {
+      "name": {"xpath": "//main//h1/text()", "rules": "noNewLines strip", "kwargs": {}},
+      "description": {"xpath": "//div[@id='features']//ul", "rules": "cleanTags noNewLines strip", "kwargs": {}},
+      "supplier_name": "First Team Sports"
+    }
+  }
+}
