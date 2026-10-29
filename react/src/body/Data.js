@@ -24,8 +24,7 @@ class Data extends React.Component {
       return (
         <div className="body-data">
           <div className="screen-heading">
-            <p className="screen-eyebrow">Collection</p>
-            <h1>Your product data</h1>
+            <h1>Data</h1>
             <p>Explore collected products and variants, then export what you need.</p>
           </div>
 		    <Form
@@ -147,7 +146,11 @@ class Data extends React.Component {
 	  index: 'name'
 	},{
 	  title: 'Description',
-	  index: 'description'
+	  index: 'description',
+	  render: function(o){
+		o.value = String(o.value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+		return o;
+	  }
 	},{
 	  title: 'Category1',
 	  index: 'category1'

@@ -64,7 +64,7 @@ assert(nodes.some(node => node.props.className?.startsWith('run-activity-panel')
 assert.equal(nodes.filter(node => node.props?.className?.includes('run-table-panel')).length, 2);
 assert(nodes.some(node => node.props?.id === 'grid-runs-links'));
 assert(nodes.some(node => node.props?.id === 'grid-runs-log'));
-assert(nodes.some(node => node.props?.className === 'run-orbit-scan'));
+assert(nodes.some(node => node.props?.className === 'run-progress-bar'));
 assert.equal(nodes.filter(node => node.type === 'details').length, 2);
 assert(nodes.filter(node => node.type === 'details').every(node => !node.props.open));
 assert(!nodes.some(node => node.type === 'button' && node.children.includes('Pause animation')));

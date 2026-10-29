@@ -50,27 +50,22 @@ class Runs extends React.Component {
         <div className={`body-runs ${this.props.active? 'active' : ''}`}>
           <div className="page-head">
             <div>
-              <div className="eyebrow">Live operations</div>
-              <h1>Scrape activity</h1>
+              <h1>Runs</h1>
               <p>Follow the run, then inspect the pages behind the numbers.</p>
             </div>
             {run && <span className={`pill ${idle ? 'is-idle' : ''}`}>{status}</span>}
           </div>
-          {run && <div className="run-strip"><span className="selected">SELECTED RUN</span><strong>{name}</strong><span className="sub">Run #{run.run_id}</span><small>Started {String(run.started).slice(0, 16).replace('T', ' ')}</small></div>}
+          {run && <div className="run-strip"><span className="selected">Selected run</span><strong>{name}</strong><span className="sub">Run #{run.run_id}</span><small>Started {String(run.started).slice(0, 16).replace('T', ' ')}</small></div>}
           {run && <section className={`run-monitor ${idle ? '' : 'is-running'}`} aria-label="Selected run progress">
             <div className="b-title">
-              <div className="run-orbit" role="img" aria-label={`${progress.percent}% of discovered pages processed`}>
-                <svg viewBox="0 0 220 220" aria-hidden="true">
-                  <circle className="run-orbit-track" cx="110" cy="110" r="83" pathLength="100" />
-                  <circle className="run-orbit-progress" cx="110" cy="110" r="83" pathLength="100" strokeDasharray={`${progress.percent} 100`} />
-                  <g className="run-orbit-scan"><circle cx="110" cy="16" r="5" /><circle cx="110" cy="16" r="11" opacity=".18" /></g>
-                </svg>
-                <div className="run-orbit-center"><strong>{progress.percent}%</strong><small>OF DISCOVERED<br/>PAGES</small></div>
-              </div>
               <div>
                 <div className="card-label">Run progress / {progress.done.toLocaleString()} of {progress.total.toLocaleString()} pages</div>
                 <h2>{name}</h2>
                 <div className="sub">{run.finished ? 'Run finished' : `Scanning discovered pages · ${progress.remaining.toLocaleString()} still queued`}</div>
+                <div className="run-progress" role="img" aria-label={`${progress.percent}% of discovered pages processed`}>
+                  <span className="run-progress-track"><span className="run-progress-bar" style={{width: `${progress.percent}%`}} /></span>
+                  <strong>{progress.percent}%</strong>
+                </div>
               </div>
             </div>
             <div className="metrics">
@@ -81,7 +76,7 @@ class Runs extends React.Component {
           </section>}
           <div className="run-workspace" style={run ? undefined : {display: 'none'}}>
             <aside className="run-activity-panel surface" aria-label="Run activity">
-            <div className="section-head"><h3>Live activity</h3><span className="count">LATEST {Math.min(6, this.state.activity.length)}</span></div>
+            <div className="section-head"><h3>Live activity</h3><span className="count">Latest {Math.min(6, this.state.activity.length)}</span></div>
             <div className="run-current"><span className="card-label">Current page</span><code>{this.state.activity[0] ? this.state.activity[0].url : 'Waiting for page activity…'}</code></div>
             <div className="run-activity">
               {!this.state.activity.length && <p>No page activity reported yet.</p>}
@@ -94,7 +89,7 @@ class Runs extends React.Component {
           {/* Keep both grids mounted for Fancy widget lookup and live updates. */}
           <div className="run-tables surface data-panel">
           <section className="run-table-panel run-discovered-links">
-            <div className="section-head"><h3>Links</h3><span className="count">{progress ? `${progress.total.toLocaleString()} DISCOVERED · ${progress.done.toLocaleString()} DONE` : ''}</span></div>
+            <div className="section-head"><h3>Links</h3><span className="count">{progress ? `${progress.total.toLocaleString()} discovered · ${progress.done.toLocaleString()} done` : ''}</span></div>
 			<Grid
 			theme={'scrapper'}
 			id={'grid-runs-links'}
@@ -114,7 +109,7 @@ class Runs extends React.Component {
 		  </Grid>
           </section>
           <section className="run-table-panel run-page-logs">
-            <div className="section-head"><h3>Logs</h3><span className="count">{this.state.logCount} ENTRIES</span></div>
+            <div className="section-head"><h3>Logs</h3><span className="count">{this.state.logCount} entries</span></div>
 		  <Grid
 			theme={'scrapper'}
 			id={'grid-runs-log'}
@@ -137,7 +132,7 @@ class Runs extends React.Component {
           </div>
 		  </div>
           {run && <section className="surface run-diagnostics-panel" aria-label="Run diagnostics">
-            <div className="section-head"><h3>Diagnostics</h3><span className="count">RAW OUTPUT AND FAILED PAGES</span></div>
+            <div className="section-head"><h3>Diagnostics</h3><span className="count">Raw output and failed pages</span></div>
             <div className="run-diagnostics">
               <details ref={node => { this.rawLogsDetails = node; }} onToggle={event => { if (event.target.open) this.refreshRawLogs(); }}><summary>Raw terminal logs</summary>
                 {this.state.rawLogError && <p role="status" className="run-monitor-warning">{this.state.rawLogError}</p>}
@@ -153,7 +148,7 @@ class Runs extends React.Component {
             </div>
           </section>}
           <section className="surface runs-picker">
-            <div className="section-head"><h3>All runs</h3><span className="count">SELECT ONE TO FOLLOW IT</span></div>
+            <div className="section-head"><h3>All runs</h3><span className="count">Select one to follow it</span></div>
 		  <Grid
 			tbar={[{
 			  style: {

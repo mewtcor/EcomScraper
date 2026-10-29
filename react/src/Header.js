@@ -56,7 +56,7 @@ class Header extends React.Component {
 	saveWorkspace('activeTab', index);
 	
 	target.addClass('active');
-	$('#crumb').text(target.text().toUpperCase());
+	$('#crumb').text(target.text());
 	
 	$('.body .active').removeClass('active');
 	

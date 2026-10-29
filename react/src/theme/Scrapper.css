@@ -1,18 +1,17 @@
+/* FancyGrid skin. Every colour comes from the tokens in index.css so light and dark both work. */
 .fancy.fancy-theme-scrapper {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color: #e9f8f5;
-  border-radius: 12px;
-  background-color: #102b32;
+  font-family: var(--font-ui);
+  color: var(--fg);
+  border-radius: 8px;
+  background-color: var(--paper);
 }
 
-.fancy-panel.fancy-theme-scrapper {
-  box-shadow: 0 0 0 1px #31545c, 0 8px 24px rgba(0, 0, 0, .14);
-}
+.fancy-panel.fancy-theme-scrapper { box-shadow: 0 0 0 1px var(--line); }
 
 .fancy-theme-scrapper.fancy-panel-body,
 .fancy-theme-scrapper.fancy-panel-grid-inside {
   border-width: 0 !important;
-  background: #102b32;
+  background: var(--paper);
 }
 
 .fancy-theme-scrapper .fancy-grid {
@@ -22,15 +21,15 @@
 }
 
 .fancy-theme-scrapper .fancy-panel-header {
-  background: #102b32 !important;
-  border-bottom: 1px solid #31545c;
-  border-radius: 12px 12px 0 0;
+  background: var(--paper) !important;
+  border-bottom: 1px solid var(--line);
+  border-radius: 8px 8px 0 0;
 }
 
 .fancy-theme-scrapper .fancy-panel-header-text {
-  color: #e9f8f5 !important;
+  color: var(--fg-strong) !important;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   font-family: inherit;
 }
 
@@ -38,103 +37,110 @@
 .fancy-theme-scrapper .fancy-panel-sub-tbar,
 .fancy-theme-scrapper .fancy-panel-bbar,
 .fancy-theme-scrapper .fancy-panel-buttons {
-  background: #0d252e !important;
-  border-color: #31545c;
+  background: var(--paper) !important;
+  border-color: var(--line);
   border-left-width: 0;
   border-right-width: 0;
 }
 
-.fancy-theme-scrapper .fancy-panel-tbar { border-radius: 12px 12px 0 0; }
-.fancy-theme-scrapper .fancy-panel-bbar { border-radius: 0 0 12px 12px; }
+.fancy-theme-scrapper .fancy-panel-tbar { border-radius: 8px 8px 0 0; }
+.fancy-theme-scrapper .fancy-panel-bbar { border-radius: 0 0 8px 8px; }
 
 .fancy-theme-scrapper .fancy-field-label,
 .fancy-theme-scrapper .fancy-field-text-label,
 .fancy-theme-scrapper .fancy-bar-text {
-  color: #a1bdc0 !important;
+  color: var(--fg-mute) !important;
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 400;
 }
 
 .fancy-theme-scrapper input.fancy-field-text-input,
 .fancy-theme-scrapper textarea,
 .fancy-theme-scrapper .fancy-combo-input-container {
-  background: #0b222b;
-  color: #e9f8f5;
-  border-color: #31545c;
+  background: var(--paper);
+  color: var(--fg);
+  border-color: var(--line);
   border-radius: 6px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .fancy-theme-scrapper input:focus,
 .fancy-theme-scrapper textarea:focus {
-  outline: 2px solid #77f6d5;
-  outline-offset: 1px;
+  outline: 2px solid var(--primary-bright);
+  outline-offset: -1px;
 }
 
+/* JSON editors: FancyGrid sets a dim blue text colour on textareas, so force high-contrast text on a recessed background. */
+.fancy-theme-scrapper .fancy-textarea-text textarea,
 #configuration-links-textarea textarea,
 #configuration-products-textarea textarea {
-  background: #0b222b;
-  font-family: Consolas, 'SFMono-Regular', monospace;
-  font-size: 12px;
+  background: var(--editor-bg) !important;
+  color: var(--editor-fg) !important;
+  caret-color: var(--primary-bright);
+  border: 1px solid var(--fg-mute) !important;
+  font-family: var(--font-mono);
+  font-size: 13px;
   line-height: 1.6;
 }
 
+/* Outlined button, the MUI default. */
 .fancy-theme-scrapper .fancy-button {
   border-radius: 6px;
-  border-color: #31545c;
-  background: #15343c;
-  color: #e9f8f5;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--primary);
   font-family: inherit;
-  font-weight: 600;
-  transition: background .15s, border-color .15s;
+  font-weight: 500;
+  transition: background .12s, border-color .12s;
 }
 
 .fancy-theme-scrapper .fancy-button .fancy-button-text { color: inherit; }
-.fancy-theme-scrapper .fancy-button:hover { background: #205058; border-color: #77f6d5; }
-.fancy-theme-scrapper .fancy-button:active { box-shadow: none; background: #28635f; }
+.fancy-theme-scrapper .fancy-button:hover { background: var(--primary-tint); border-color: var(--primary); }
+.fancy-theme-scrapper .fancy-button:active { box-shadow: none; background: var(--primary-tint); }
 .fancy-theme-scrapper .fancy-button-disabled { opacity: .45; }
 
+/* Contained button for the main action on a screen. */
 #configuration-run-button,
 #configuration-save-config-button,
 #configuration-button-process .fancy-button {
-  background: #77f6d5;
-  color: #092029;
-  border-color: #77f6d5;
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
 }
 
 #configuration-run-button:hover,
 #configuration-save-config-button:hover,
-#configuration-button-process .fancy-button:hover { background: #baff79; border-color: #baff79; }
+#configuration-button-process .fancy-button:hover { background: var(--primary); border-color: var(--primary); filter: brightness(1.1); }
 
 .fancy-theme-scrapper .fancy-switcher-on.fancy-field-switcher .fancy-field-text:after {
-  background: #77f6d5;
-  border-color: #77f6d5;
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .fancy-theme-scrapper .fancy-grid-header-cell {
-  background: #0d252e !important;
-  color: #a1bdc0 !important;
-  border-color: #31545c;
+  background: var(--paper) !important;
+  color: var(--fg-strong) !important;
+  border-color: var(--line);
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 650;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .fancy-theme-scrapper .fancy-grid-cell {
-  background: #102b32 !important;
-  color: #e9f8f5 !important;
-  border-color: #24444c;
-  font-family: inherit;
-  font-size: 12px;
+  background: var(--paper) !important;
+  color: var(--fg) !important;
+  border-color: var(--line);
+  font-family: Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
 }
 
-.fancy-theme-scrapper .fancy-grid-cell:nth-child(even) { background: #0d252e !important; }
-.fancy-theme-scrapper .fancy-grid-cell-over { background: #205058 !important; }
-.fancy-theme-scrapper .fancy-grid-cell-selected { background: #28635f !important; color: #effff8 !important; }
-.fancy-theme-scrapper .fancy-grid-cell a { color: #77f6d5; }
-.fancy-theme-scrapper .fancy-grid-empty-text { color: #a1bdc0; font-family: inherit; }
+.fancy-theme-scrapper .fancy-grid-cell-over { background: var(--subtle) !important; }
+.fancy-theme-scrapper .fancy-grid-cell-selected { background: var(--primary-tint) !important; color: var(--fg) !important; }
+.fancy-theme-scrapper .fancy-grid-cell a { color: var(--primary); text-decoration: none; }
+.fancy-theme-scrapper .fancy-grid-cell a:hover { text-decoration: underline; }
+.fancy-theme-scrapper .fancy-grid-empty-text { color: var(--fg-mute); font-family: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .fancy-theme-scrapper .fancy-button { transition: none; }
@@ -144,61 +150,64 @@
   clear: both;
   margin: 24px 0;
   padding: 14px 18px;
-  border: 1px solid #31545c;
-  border-radius: 12px;
-  background: #102b32;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
 }
 
-.selector-picker summary { cursor: pointer; font-weight: 650; }
-.selector-picker summary span { color: #a1bdc0; font-weight: 400; margin-left: 8px; }
+.selector-picker summary { cursor: pointer; font-weight: 600; }
+.selector-picker summary span { color: var(--fg-mute); font-weight: 400; margin-left: 8px; }
 .selector-picker-controls { display: flex; gap: 12px; align-items: end; margin: 16px 0; }
-.selector-picker label { display: block; font-size: 13px; font-weight: 600; }
-.selector-picker select, .selector-picker input { display: block; padding: 8px; border: 1px solid #31545c; border-radius: 6px; background: #0b222b; color: #e9f8f5; }
-.selector-picker input { width: 100%; margin: 8px 0; font-family: Consolas, monospace; }
-.selector-picker button { padding: 8px 12px; border: 1px solid #0f766e; border-radius: 6px; background: #0f766e; color: #fff; cursor: pointer; }
-.selector-picker select:focus-visible, .selector-picker input:focus-visible, .selector-picker button:focus-visible { outline: 2px solid #77f6d5; outline-offset: 2px; }
+.selector-picker label { display: block; font-size: 13px; font-weight: 500; color: var(--fg-soft); }
+.selector-picker select, .selector-picker input { display: block; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--fg); }
+.selector-picker input { width: 100%; margin: 8px 0; font-family: var(--font-mono); }
+.selector-picker button { padding: 8px 12px; border: 1px solid var(--primary); border-radius: 6px; background: var(--primary); color: var(--on-primary); font-weight: 500; cursor: pointer; }
 .selector-picker button:disabled { opacity: .5; cursor: default; }
-.selector-picker iframe { display: block; width: 100%; height: 500px; border: 1px solid #31545c; margin: 12px 0; background: #fff; }
-.selector-picker-matches { margin: 12px 0; padding: 12px; background: #153d40; overflow-wrap: anywhere; }
+.selector-picker iframe { display: block; width: 100%; height: 500px; border: 1px solid var(--line); margin: 12px 0; background: #fff; }
+.selector-picker-matches { margin: 12px 0; padding: 12px; border-radius: 6px; background: var(--subtle); overflow-wrap: anywhere; }
 
 /* FancyGrid's default light surfaces: forms, panel bodies, empty grids, disabled fields. */
 .fancy-theme-scrapper .fancy-panel-body,
 .fancy-theme-scrapper.fancy-form,
 .fancy-theme-scrapper .fancy-form,
 .fancy-theme-scrapper .fancy-grid-body,
-.fancy-theme-scrapper .fancy-grid-column { background: #102b32 !important; }
-.fancy-theme-scrapper .fancy-grid-header { background: #0d252e !important; border-color: #31545c; }
+.fancy-theme-scrapper .fancy-grid-column { background: var(--paper) !important; }
+.fancy-theme-scrapper .fancy-grid-header { background: var(--paper) !important; border-color: var(--line); }
 .fancy-theme-scrapper .fancy-combo-input-container,
-.fancy-theme-scrapper .fancy-field-text-input { background: #0b222b !important; color: #e9f8f5 !important; }
+.fancy-theme-scrapper .fancy-field-text-input { background: var(--paper) !important; color: var(--fg) !important; }
 .fancy-theme-scrapper .fancy-field-disabled { opacity: .55; }
-.fancy-theme-scrapper .fancy-field-disabled input { background: #0b222b !important; color: #a1bdc0 !important; }
-.fancy-theme-scrapper ::placeholder { color: #6f9296; opacity: 1; }
+.fancy-theme-scrapper .fancy-field-disabled input { background: var(--subtle) !important; color: var(--fg-mute) !important; }
+.fancy-theme-scrapper ::placeholder { color: var(--fg-mute); opacity: 1; }
 
 /* Combo dropdown lists render on <body>, outside the form, so match them by their own classes. */
-.fancy-combo-result-list.fancy-theme-scrapper { border: 1px solid #31545c; border-radius: 8px; background: #0b222b; box-shadow: 0 12px 28px rgba(0, 0, 0, .45); }
+.fancy-combo-result-list.fancy-theme-scrapper { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); box-shadow: var(--shadow); }
 .fancy-combo-result-list.fancy-theme-scrapper ul { background: transparent; }
-.fancy-combo-result-list.fancy-theme-scrapper li { color: #e9f8f5; background: transparent; }
+.fancy-combo-result-list.fancy-theme-scrapper li { color: var(--fg); background: transparent; }
 .fancy-combo-result-list.fancy-theme-scrapper li .fancy-combo-list-value { color: inherit; }
 .fancy-combo-result-list.fancy-theme-scrapper li:hover,
-.fancy-combo-result-list.fancy-theme-scrapper li.fancy-combo-item-focused { background: #205058; color: #effff8; }
-.fancy-combo-result-list.fancy-theme-scrapper li.fancy-combo-item-selected { background: #28635f; color: #effff8; }
+.fancy-combo-result-list.fancy-theme-scrapper li.fancy-combo-item-focused { background: var(--subtle); color: var(--fg); }
+.fancy-combo-result-list.fancy-theme-scrapper li.fancy-combo-item-selected { background: var(--primary-tint); color: var(--primary); }
 
 /* Empty-grid message, row checkboxes and the collapsed diagnostics boxes. */
-.fancy-theme-scrapper .fancy-grid-empty-text { background: transparent !important; color: #c8e3dc; }
+.fancy-theme-scrapper .fancy-grid-empty-text { background: transparent !important; color: var(--fg-mute); }
 .fancy-theme-scrapper .fancy-field-checkbox .fancy-field-checkbox-input,
-.fancy-theme-scrapper .fancy-grid-cell-select .fancy-field-checkbox-input { background-color: #0b222b; border: 1px solid #5c9291; }
+.fancy-theme-scrapper .fancy-grid-cell-select .fancy-field-checkbox-input { background-color: var(--paper); border: 1px solid var(--fg-mute); }
 .run-diagnostics > details:not([open]) { min-height: 0; }
 .run-diagnostics summary { min-height: 0; }
 
 /* Blank previews, form borders, dropdown size and the XPath heading. */
-#iframe:not([src]), #iframe[src=""] { background: #0b222b; }
-.fancy-theme-scrapper.fancy-form, .fancy-theme-scrapper .fancy-form { border-color: #31545c !important; }
-.fancy-combo-result-list.fancy-theme-scrapper li { padding: 8px 12px; font-size: 13px; }
-.selector-picker summary { color: #e9f8f5; font-size: 14px; font-weight: 600; }
+#iframe:not([src]), #iframe[src=""] { background: var(--subtle); }
+.fancy-theme-scrapper.fancy-form, .fancy-theme-scrapper .fancy-form { border-color: var(--line) !important; }
+.fancy-combo-result-list.fancy-theme-scrapper li { padding: 8px 12px; font-size: 14px; }
+.selector-picker summary { color: var(--fg); font-size: 14px; font-weight: 600; }
 .selector-picker summary span { font-size: 12px; }
 
-/* Light separators FancyGrid draws between locked and scrolling column groups. */
-.fancy-theme-scrapper .fancy-grid-left { border-right-color: #31545c !important; }
-.fancy-theme-scrapper .fancy-grid-right { border-left-color: #31545c !important; }
+/* Separators FancyGrid draws between locked and scrolling column groups. */
+.fancy-theme-scrapper .fancy-grid-left { border-right-color: var(--line) !important; }
+.fancy-theme-scrapper .fancy-grid-right { border-left-color: var(--line) !important; }
 .fancy-theme-scrapper .fancy-grid-header-cell-trigger,
-.fancy-theme-scrapper .fancy-grid-header-cell-container { border-left-color: #31545c !important; }
+.fancy-theme-scrapper .fancy-grid-header-cell-container { border-left-color: var(--line) !important; }
+
+.fancy-theme-scrapper .fancy-grid-header-cell-text,
+.fancy-theme-scrapper .fancy-grid-header-cell-text-inner { font-weight: 500; }
+.fancy-theme-scrapper .fancy-field-label { font-weight: 500; }

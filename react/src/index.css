@@ -1,10 +1,54 @@
+/* Design tokens, MUI X look. Light by default, dark follows the system or the header toggle. */
+:root {
+  --bg: #ffffff;
+  --paper: #ffffff;
+  --subtle: #f3f6f9;
+  --line: #dae2ed;
+  --fg: #1a2027;
+  --fg-strong: #1a2027;
+  --fg-soft: #3e5060;
+  --fg-mute: #667a8f;
+  --primary: #0059b2;
+  --primary-bright: #007fff;
+  --primary-tint: #e6f1fd;
+  --on-primary: #ffffff;
+  --ok: #1b7f3b;   --ok-tint: #e5f6ea;
+  --warn: #9a5b00; --warn-tint: #fff1d6;
+  --err: #b3261e;  --err-tint: #fde8e6;
+  --shadow: 0 8px 24px rgba(15, 23, 42, .12);
+  --editor-bg: #f3f6f9;
+  --editor-fg: #0f1419;
+  --font-ui: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: Consolas, 'SFMono-Regular', monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131414; --paper: #171818; --subtle: #1e1f1f; --line: #2c2d2d;
+    --fg: #c9c3b8; --fg-strong: #e0d9cf; --fg-soft: #b3ada2; --fg-mute: #8f897f;
+    --primary: #6fa8dc; --primary-bright: #8bbbe6; --primary-tint: #1c2733; --on-primary: #0f1a26;
+    --ok: #6fd28d; --ok-tint: #14281b; --warn: #f0b95a; --warn-tint: #2e2310; --err: #f0857d; --err-tint: #301917;
+    --shadow: 0 8px 24px rgba(0, 0, 0, .5); --editor-bg: #2a2c2e; --editor-fg: #f4efe6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131414; --paper: #171818; --subtle: #1e1f1f; --line: #2c2d2d;
+  --fg: #c9c3b8; --fg-strong: #e0d9cf; --fg-soft: #b3ada2; --fg-mute: #8f897f;
+  --primary: #6fa8dc; --primary-bright: #8bbbe6; --primary-tint: #1c2733; --on-primary: #0f1a26;
+  --ok: #6fd28d; --ok-tint: #14281b; --warn: #f0b95a; --warn-tint: #2e2310; --err: #f0857d; --err-tint: #301917;
+  --shadow: 0 8px 24px rgba(0, 0, 0, .5); --editor-bg: #2a2c2e; --editor-fg: #f4efe6;
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   padding: 0;
-  background: #091a22;
-  color: #e9f8f5;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 14px/1.5 var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 
-::selection { background: #77f6d5; color: #091a22; }
+::selection { background: var(--primary); color: var(--on-primary); }
+:focus-visible { outline: 2px solid var(--primary-bright); outline-offset: 2px; }

@@ -53,8 +53,7 @@ class Configuration extends React.Component {
       return (
         <div className="body-configuration">
           <div className="screen-heading">
-            <p className="screen-eyebrow">Workspace</p>
-            <h1>Configure your scrape</h1>
+            <h1>Configuration</h1>
             <p>Choose a website, define what to collect, and preview your results.</p>
           </div>
 		  <Form
