@@ -110,15 +110,26 @@ actual target HTML before starting a run.
 
 ### UI layout
 
-The UI is a dark navy and teal theme with a left sidebar (Configuration, Runs,
-Data) and a breadcrumb that follows the active tab. The Runs tab shows, for the
-selected run: a status pill, a "Selected run" strip, a progress card (ring,
-products, queued, elapsed), a Live activity panel (latest 6 log entries from
-`GET /api/v1/runs/<id>?summary=1`), Links and Logs grids, a Diagnostics panel
-(raw terminal logs and page errors) and the **All runs** grid, which picks the
-run. The first run in the grid is selected automatically when it loads. FancyGrid's
-light default surfaces are overridden in `react/src/theme/Scrapper.css`; the layout
-styles are in `react/src/App.css`. After editing either, run
+The UI follows the MUI X look: white or charcoal surfaces, hairline borders and one
+blue accent, in a left sidebar layout (Configuration, Runs, Data) with a breadcrumb
+that follows the active tab. It has a light and a dark theme. Light is the default,
+dark follows the system, and the **Theme** button in the top bar (`ThemeToggle.js`)
+cycles system, light and dark and remembers the choice in browser storage. The
+screenshots in `docs/screenshots/` show each tab in the light theme.
+
+All colours are tokens in `react/src/index.css` (`--bg`, `--paper`, `--line`, `--fg`,
+`--primary`, `--editor-bg` and so on), defined for light and again for dark. Change a
+colour there, not in the components. The Links and Products editors use
+`--editor-bg` and `--editor-fg` so the JSON stays readable. Fonts are the system
+stack; nothing is downloaded.
+
+The Runs tab shows, for the selected run: a status chip, a "Selected run" strip, a
+progress card (progress bar, products, queued, elapsed), a Live activity panel
+(latest 6 log entries from `GET /api/v1/runs/<id>?summary=1`), Links and Logs grids,
+a Diagnostics panel (raw terminal logs and page errors) and the **All runs** grid,
+which picks the run. The first run in the grid is selected automatically when it
+loads. FancyGrid's default surfaces are overridden in `react/src/theme/Scrapper.css`;
+the layout styles are in `react/src/App.css`. After editing any of these, run
 `npm.cmd --prefix react run build` and restart the Python server.
 
 ### Dynamic products and option clicks

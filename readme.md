@@ -38,6 +38,13 @@ errors visible.
 - **Runs:** turn off **Active only** to see finished runs. Click a row to inspect
   its page logs and links.
 
+The theme follows your system light or dark setting. Use the **Theme** button in the
+top bar to switch between system, light and dark; the browser remembers the choice.
+
+![Runs tab with a finished run](docs/screenshots/runs.png)
+![Configuration tab with the Links and Products editors](docs/screenshots/configuration.png)
+![Data tab with filters and the product grid](docs/screenshots/data.png)
+
 After frontend changes, run `npm.cmd --prefix react run build` and restart the UI
 server. `npm.cmd --prefix react start` watches and rebuilds frontend source, but
 the nondebug Python server still needs a restart to refresh cached asset hashes.
