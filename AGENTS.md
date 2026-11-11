@@ -41,3 +41,6 @@ Git history uses short descriptive subjects without a consistent prefix conventi
 ## Security & Configuration
 
 Keep `.local/` credentials private. Use `DATABASE_URL` for an external database. The UI has no account login; retain localhost binding. Successful scrapes replace a website's stored snapshot, so use the demo for verification and avoid simultaneous CLI/UI runs against the same website.
+
+
+Always build code cleanly, modularly, and with proper architecture and separation of concerns. Never simply bolt on a feature because I asked for it. If you can’t find an easy way to build it naturally, and you'd recommend a refactor to make the whole thing cleanly, stop your work ahead of time and say so
