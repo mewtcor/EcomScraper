@@ -59,9 +59,9 @@ def api_request(fn):
 
 
 def run_state(run):
-    """Single source of truth for a run's lifecycle: running -> finished | needs_attention.
-    Derived from t_scrape_run.finished and t_website.failure; the UI and API clients must not re-derive it."""
-    run['state'] = 'finished' if run['finished'] else 'needs_attention' if run['failure'] else 'running'
+    """Expose a run's stored lifecycle (t_scrape_run.status: running, failed, finished, canceled)
+    as `state`. A run can be canceled until it is closed (`finished` set)."""
+    run['state'] = run['status']
     run['can_cancel'] = not run['finished']
     return run
 
@@ -77,7 +77,7 @@ def api_scrape_runs(db, run_id=None, active=None, summary=False):
     if run_id:
         result = {}
         cursor = yield db.execute("""
-                                SELECT tsr.run_id, tsr.started, tsr.finished, tw.name AS website_name, tw.url AS website_url, ts.name as supplier_name, tw.failure,
+                                SELECT tsr.run_id, tsr.started, tsr.finished, tsr.status, tw.name AS website_name, tw.url AS website_url, ts.name as supplier_name, tw.failure,
                                       (SELECT count(*) FROM scraper.t_links_work WHERE run_id=tsr.run_id AND retrieved ISNULL) links_to_do,
                                       (SELECT count(*) FROM scraper.t_links_work WHERE run_id=tsr.run_id AND retrieved NOTNULL ) links_done,
                                       (SELECT count(*) FROM scraper.t_links_work WHERE url_type_id=1 AND run_id=tsr.run_id AND retrieved ISNULL) products_to_do,
@@ -129,7 +129,7 @@ def api_scrape_runs(db, run_id=None, active=None, summary=False):
                 filter = 'WHERE tsr.finished ISNULL'
             else:
                 filter = 'WHERE tsr.finished NOTNULL'
-        cursor = yield db.execute(f"""SELECT tsr.run_id, tsr.started, tsr.finished, tw.name AS website_name, tw.url AS website_url, ts.name as supplier_name, tw.failure,
+        cursor = yield db.execute(f"""SELECT tsr.run_id, tsr.started, tsr.finished, tsr.status, tw.name AS website_name, tw.url AS website_url, ts.name as supplier_name, tw.failure,
                                       (SELECT count(*) FROM scraper.t_links_work WHERE run_id=tsr.run_id AND retrieved ISNULL) links_to_do,
                                       (SELECT count(*) FROM scraper.t_links_work WHERE run_id=tsr.run_id AND retrieved NOTNULL ) links_done,
                                       (SELECT count(*) FROM scraper.t_links_work WHERE url_type_id=1 AND run_id=tsr.run_id AND retrieved ISNULL) products_to_do,
@@ -184,7 +184,8 @@ def api_scrape_run_cancel(db, run_id=None):
         raise Exception('Need run_id')
 
     cursor = yield db.execute('''
-                               UPDATE scraper.t_scrape_run SET finished=now() WHERE run_id=%s;
+                               UPDATE scraper.t_scrape_run SET finished=now(), status='canceled'
+                               WHERE run_id=%s AND finished IS NULL;
                                UPDATE scraper.t_website SET failure='canceled'
                                WHERE (SELECT count(*) FROM t_scrape_run WHERE run_id=%s and t_website.website_id=t_scrape_run.website_id) > 0;
                               ''', [run_id, run_id])
@@ -204,7 +205,7 @@ def api_start_scrape(db, website_id):
 
     else:
         #finished failures scrape_runs
-        cursor = yield db.execute("""UPDATE t_scrape_run sr SET finished=now()
+        cursor = yield db.execute("""UPDATE t_scrape_run sr SET finished=now(), status='failed'
                                      WHERE (SELECT count(*)
                                             FROM t_links_work lw
                                             WHERE lw.failures>=3 and lw.run_id=sr.run_id) >= 3 and website_id=%s""", [website_id])

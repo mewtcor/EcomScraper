@@ -185,7 +185,10 @@ Application tables live in schema `scraper`.
 
 1. The dispatcher selects eligible websites with no recorded website failure and
    no active run, retrieves configuration and robots information, creates
-   `t_scrape_run`, and queues the initial catalogue URL in `t_links_work`.
+   `t_scrape_run`, and queues the initial catalogue URL in `t_links_work`. A run's
+   lifecycle is stored in `t_scrape_run.status`: `running`, then `failed` (too many
+   broken links, still open) and finally closed as `finished`, `failed` or `canceled`
+   (`finished` is set when closed). The API exposes it as `state`.
 2. Each cycle processes one queued URL per eligible active run. Catalogue pages
    enqueue links; product pages populate `t_products_work` and
    `t_product_variants_work`. Product images and product additional data are stored

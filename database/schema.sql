@@ -22,6 +22,11 @@ CREATE TABLE IF NOT EXISTS t_scrape_run (
  started timestamptz DEFAULT now(), finished timestamptz, robots text, cookies jsonb
 );
 CREATE UNIQUE INDEX IF NOT EXISTS one_active_run ON t_scrape_run(website_id) WHERE finished IS NULL;
+-- Run lifecycle: running -> failed (still open) -> finished/failed/canceled (closed, finished set).
+-- Runs closed before this column existed cannot be told apart, so they are backfilled as finished.
+ALTER TABLE t_scrape_run ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'running'
+ CHECK (status IN ('running', 'failed', 'finished', 'canceled'));
+UPDATE t_scrape_run SET status='finished' WHERE finished IS NOT NULL AND status='running';
 CREATE TABLE IF NOT EXISTS t_links_work (
  record_id bigserial PRIMARY KEY, url text NOT NULL, url_type_id integer NOT NULL,
  run_id bigint NOT NULL REFERENCES t_scrape_run, retrieved timestamptz,

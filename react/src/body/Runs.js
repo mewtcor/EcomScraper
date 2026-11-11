@@ -44,7 +44,7 @@ class Runs extends React.Component {
       const run = this.state.run;
       const progress = run && this.getRunProgress(run, this.state.now);
       const name = run && (run.supplier_name || run.website_name);
-      const status = run && {finished: 'Finished', needs_attention: 'Needs attention', running: 'Running'}[run.state];
+      const status = run && {running: 'Running', failed: 'Needs attention', finished: 'Finished', canceled: 'Canceled'}[run.state];
       const idle = run && run.state !== 'running';
       return (
         <div className={`body-runs ${this.props.active? 'active' : ''}`}>
@@ -61,7 +61,7 @@ class Runs extends React.Component {
               <div>
                 <div className="card-label">Run progress / {progress.done.toLocaleString()} of {progress.total.toLocaleString()} pages</div>
                 <h2>{name}</h2>
-                <div className="sub">{run.finished ? 'Run finished' : `Scanning discovered pages · ${progress.remaining.toLocaleString()} still queued`}</div>
+                <div className="sub">{run.finished ? `Run ${run.state === 'canceled' ? 'canceled' : run.state === 'failed' ? 'failed' : 'finished'}` : `Scanning discovered pages · ${progress.remaining.toLocaleString()} still queued`}</div>
                 <div className="run-progress" role="img" aria-label={`${progress.percent}% of discovered pages processed`}>
                   <span className="run-progress-track"><span className="run-progress-bar" style={{width: `${progress.percent}%`}} /></span>
                   <strong>{progress.percent}%</strong>

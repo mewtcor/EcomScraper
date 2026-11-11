@@ -477,10 +477,12 @@ def try_scrape_run_fail_count(run_id):
                    WHERE lw.failures>=(select max_get_url_attempts 
                                        from t_config 
                                        where website_id=sr.website_id) 
-                                       and lw.run_id=sr.run_id) >= (select max_broken_errors 
-                                                                    from t_config 
-                                                                    where website_id=sr.website_id) 
+                                       and lw.run_id=sr.run_id) >= (select max_broken_errors
+                                                                    from t_config
+                                                                    where website_id=sr.website_id)
                                        AND sr.run_id=%s""", [run_id])
+    if cur.rowcount:
+        cur.execute("UPDATE scraper.t_scrape_run SET status='failed' WHERE run_id=%s AND status='running'", [run_id])
 
 # STAGE THREE #
 
@@ -508,9 +510,9 @@ def clear_all_work_tables(run_id, website_name):
 
 
 def set_run_finished(run_id, website_name):
-    cur.execute('UPDATE scraper.t_scrape_run '
-                'SET finished=now() '
-                'WHERE run_id=%s', [run_id])
+    cur.execute("UPDATE scraper.t_scrape_run "
+                "SET finished=now(), status=CASE WHEN status='running' THEN 'finished' ELSE status END "
+                "WHERE run_id=%s", [run_id])
     logger.log_to_console(logger.DEBUG, 'DISPATCHER', run_id, f'Set Run Finished: {str(run_id)}', website_name)
 
 
