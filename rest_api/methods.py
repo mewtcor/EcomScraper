@@ -58,6 +58,20 @@ def api_request(fn):
     return api_wrapper
 
 
+def run_state(run):
+    """Single source of truth for a run's lifecycle: running -> finished | needs_attention.
+    Derived from t_scrape_run.finished and t_website.failure; the UI and API clients must not re-derive it."""
+    run['state'] = 'finished' if run['finished'] else 'needs_attention' if run['failure'] else 'running'
+    run['can_cancel'] = not run['finished']
+    return run
+
+
+def link_state(link):
+    """Link lifecycle: queued -> processed | failed (t_links_work.retrieved / failures)."""
+    link['state'] = 'failed' if link['failures'] else 'processed' if link['retrieved'] else 'queued'
+    return link
+
+
 @api_request
 def api_scrape_runs(db, run_id=None, active=None, summary=False):
     if run_id:
@@ -73,7 +87,7 @@ def api_scrape_runs(db, run_id=None, active=None, summary=False):
                                  LEFT JOIN scraper.t_website tw ON tsr.website_id = tw.website_id
                                  LEFT JOIN scraper.t_supplier ts ON tw.supplier_id = ts.supplier_id
                                 WHERE tsr.run_id=%s""", [run_id])
-        result['run'] = cursor.fetchall()
+        result['run'] = [run_state(r) for r in cursor.fetchall()]
 
         if summary:
             cursor = yield db.execute('''SELECT url, failures, last_error, last_update
@@ -103,7 +117,7 @@ def api_scrape_runs(db, run_id=None, active=None, summary=False):
                                        INNER JOIN t_url_type tut ON tut.url_type_id=tlw.url_type_id
                                        WHERE run_id=%s
                                        ORDER BY last_update DESC;""", [run_id])
-        result['links'] = cursor.fetchall()
+        result['links'] = [link_state(r) for r in cursor.fetchall()]
 
         return result
 
@@ -125,7 +139,7 @@ def api_scrape_runs(db, run_id=None, active=None, summary=False):
                                       LEFT JOIN scraper.t_supplier ts ON tw.supplier_id = ts.supplier_id 
                                       {filter};""")
 
-        return cursor.fetchall()
+        return [run_state(r) for r in cursor.fetchall()]
 
 
 @api_request
@@ -161,7 +175,7 @@ def api_get_links(db, run_id, fromts=None):
                                        INNER JOIN t_url_type tut ON tut.url_type_id=tlw.url_type_id
                                        WHERE run_id=%s
                                        ORDER BY last_update DESC;""", [run_id])
-    return cursor.fetchall()
+    return [link_state(r) for r in cursor.fetchall()]
 
 
 @api_request

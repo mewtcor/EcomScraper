@@ -44,8 +44,8 @@ class Runs extends React.Component {
       const run = this.state.run;
       const progress = run && this.getRunProgress(run, this.state.now);
       const name = run && (run.supplier_name || run.website_name);
-      const status = run && (run.finished ? 'Finished' : run.failure ? 'Needs attention' : 'Running');
-      const idle = run && (run.finished || run.failure);
+      const status = run && {finished: 'Finished', needs_attention: 'Needs attention', running: 'Running'}[run.state];
+      const idle = run && run.state !== 'running';
       return (
         <div className={`body-runs ${this.props.active? 'active' : ''}`}>
           <div className="page-head">
@@ -279,7 +279,7 @@ class Runs extends React.Component {
 	  title: 'Status',
 	  width: 100,
 	  render: function(o){
-		o.value = o.data.failures ? 'Failed' : o.data.retrieved ? 'Processed' : 'Queued';
+		o.value = {failed: 'Failed', processed: 'Processed', queued: 'Queued'}[o.data.state];
 		return o;
 	  }
 	},{
@@ -370,7 +370,7 @@ class Runs extends React.Component {
 	  render: function(o){
 		o.value = '<div class="action-column-cancel">Cancel</div>';
 		
-		if(o.data.finished){
+		if(!o.data.can_cancel){
 		  o.value = '';
 		}
 		  
