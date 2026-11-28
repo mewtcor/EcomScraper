@@ -210,10 +210,10 @@ sudo systemctl status ecomscraper.service
 4. Quick local smoke test on the server:
 
 ```bash
-curl -I http://127.0.0.1:8080/
+curl -fsS -o /dev/null -w "HTTP %{http_code}\n" http://127.0.0.1:8080/
 ```
 
-Expected: `HTTP/1.1 200 OK`.
+Expected: `HTTP 200`.
 
 ---
 
