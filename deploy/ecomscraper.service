@@ -1,0 +1,23 @@
+[Unit]
+Description=ecomscraper Tornado UI and scheduled scraper dispatcher
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+# Replace User/Group and paths if you installed ecomscraper under a different account or directory.
+User=ecomscraper
+Group=ecomscraper
+WorkingDirectory=/opt/ecomscraper
+EnvironmentFile=/etc/ecomscraper/ecomscraper.env
+ExecStart=/opt/ecomscraper/env/bin/python /opt/ecomscraper/main.py --port=8080
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+# Keep the service isolated to localhost; expose externally only via `tailscale serve`.
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

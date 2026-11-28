@@ -83,4 +83,6 @@ The demo has no pagination. Images are URL references, and price text is stored 
 variant `additional` JSON. Each successful run replaces that website's permanent
 snapshot. Browser-driven scraping and supplier-specific modules require separate
 validation. See [docs/project.md](docs/project.md) for architecture, configuration,
-database lifecycle, checks, and troubleshooting.
+database lifecycle, checks, and troubleshooting, and
+[docs/deployment-linux.md](docs/deployment-linux.md) + [docs/runbook.md](docs/runbook.md)
+for deploying on a Linux server with Tailscale.

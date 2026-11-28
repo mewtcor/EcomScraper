@@ -70,6 +70,11 @@ $env:DATABASE_URL = 'postgresql://USER:PASSWORD@HOST:5432/DATABASE'
 
 `setup_local.py` manages its own local cluster, rather than provisioning a remote
 server. The web server binds to `127.0.0.1`; its local UI has no account login.
+By default Tornado only accepts `localhost` and `127.0.0.1` `Host` headers; set
+`ALLOWED_HOSTS` to a comma-separated list of extra hostnames (such as a Tailscale
+`.ts.net` hostname behind `tailscale serve`) when serving privately to other devices.
+For a full Linux Mint `systemd` + Tailscale setup, see
+[deployment-linux.md](deployment-linux.md) and [runbook.md](runbook.md).
 Ctrl+C stops the UI; stop PostgreSQL separately using the README command. Avoid
 running the CLI and UI dispatcher against the same website simultaneously.
 

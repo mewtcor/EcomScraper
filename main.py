@@ -5,6 +5,8 @@ a DispatcherAsync class for asynchronous execution of Dispatcher,
 and main() method that executes the webserver.
 """
 import logging
+import os
+import re
 import sys
 import socket
 import traceback
@@ -66,16 +68,29 @@ class DispatcherAsync(object):
                 self.__dispatcher_is_running = False
 
 
+def build_allowed_hosts_pattern(extra_hosts=None):
+    """Build a HostMatches regex for localhost, 127.0.0.1, and optional comma-separated ALLOWED_HOSTS."""
+    if extra_hosts is None:
+        extra_hosts = os.environ.get('ALLOWED_HOSTS', '')
+    hosts = ['localhost', '127.0.0.1']
+    for raw_host in extra_hosts.split(','):
+        host = raw_host.strip()
+        if host and host not in hosts:
+            hosts.append(host)
+    return '(' + '|'.join(re.escape(host) for host in hosts) + ')'
+
+
 class EcomScraperApplication(tornado.web.Application):
     """
     Tornado Web Application that defines the web server
     """
-    def __init__(self):
+    def __init__(self, allowed_hosts=None):
         self.db = None
 
         app_settings = {**settings, 'cookie_secret': secrets.token_bytes(32)}
-        localhost_routes = [(tornado.routing.HostMatches(r'(localhost|127\.0\.0\.1)'), url_patterns)]
-        tornado.web.Application.__init__(self, localhost_routes, **app_settings)
+        host_pattern = build_allowed_hosts_pattern(allowed_hosts)
+        allowed_routes = [(tornado.routing.HostMatches(host_pattern), url_patterns)]
+        tornado.web.Application.__init__(self, allowed_routes, **app_settings)
         logging.debug('Application instance has been created.')
 
     def __del__(self):
